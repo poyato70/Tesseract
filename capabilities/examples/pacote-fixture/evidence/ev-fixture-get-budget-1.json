@@ -1,0 +1,18 @@
+{
+  "contractDigest": "sha256:45e1542cc836394adb8491426fbc29cafc4436f04831da95babc654ee1a45d43",
+  "durationMs": 12,
+  "environment": "synthetic",
+  "id": "ev-fixture-get-budget-1",
+  "observedAt": "2026-12-08T10:00:00.000Z",
+  "origin": "fixture",
+  "result": "pass",
+  "schemaVersion": "0.1.0",
+  "sourceName": "fixture_get_budget",
+  "summary": {
+    "argumentKeys": [
+      "budgetId"
+    ],
+    "recordCount": 1,
+    "resultShape": "object"
+  }
+}

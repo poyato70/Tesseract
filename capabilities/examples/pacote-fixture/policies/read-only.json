@@ -1,0 +1,7 @@
+{
+  "argumentValidation": "strict-input-schema",
+  "maxCallsPerMinute": 30,
+  "operationMode": "read-only",
+  "schemaVersion": "0.1.0",
+  "timeoutMs": 5000
+}

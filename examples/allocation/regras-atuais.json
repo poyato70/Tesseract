@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "0.1.0",
+  "id": "sintetico-atual",
+  "version": "2026.11-1",
+  "official": false,
+  "precision": 2,
+  "mappings": [
+    { "id": "app-para-cc", "version": "1", "dimension": "application", "entries": { "portal-clientes": "CC-100", "analytics": "CC-200" } }
+  ],
+  "rules": [
+    { "id": "tag-direta", "type": "direct", "priority": 10, "match": { "costCenterTag": "CC-100" }, "target": "CC-100" },
+    { "id": "rede-rateio", "type": "weights", "priority": 20, "match": { "application": "rede-compartilhada" }, "weights": { "CC-100": "0.5", "CC-200": "0.5" } },
+    { "id": "por-aplicacao", "type": "mapping", "priority": 30, "match": { "environment": ["prod", "hml"] }, "table": "app-para-cc", "dimension": "application" }
+  ]
+}

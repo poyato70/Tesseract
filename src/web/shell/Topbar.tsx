@@ -1,11 +1,11 @@
 import { subscribeActivity } from "../activity.js";
 import { TesseractLoader } from "../flow/TesseractLoader.js";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Bell, ChevronRight, Palette as PaletteIcon, Search, ShieldCheck } from "lucide-react";
-import { applyPalette, readPalette, type Palette } from "./palette.js";
-import { pages } from "./routes.js";
+import { Bell, ChevronRight, Search, ShieldCheck } from "lucide-react";
+import "./palette.js";
+import { commandResults } from "./commands.js";
 
-type Hit = { id: string; label: string; hint: string; go: () => void };
+type Hit = { id: string; group: string; label: string; hint: string; go: () => void };
 
 /** Barra superior em pílula de vidro: caminho, busca rápida, alertas e sessão. */
 export function Topbar({
@@ -21,7 +21,7 @@ export function Topbar({
   onCrumb: (page: string) => void;
   integrations: { id: string; name: string }[];
   onNavigate: (page: string) => void;
-  onOpenIntegration: (id: string) => void;
+  onOpenIntegration: (id: string, tab?: "visao" | "testar") => void;
   alerts: number;
   session: { label: string; online: boolean };
 }) {
@@ -35,12 +35,6 @@ export function Topbar({
       else setBusy(0);
     });
   }, []);
-  const [palette, setPalette] = useState<Palette>(readPalette);
-  const togglePalette = () => {
-    const next: Palette = palette === "indigo" ? "grafite" : "indigo";
-    applyPalette(next);
-    setPalette(next);
-  };
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [cursor, setCursor] = useState(0);
@@ -58,17 +52,17 @@ export function Topbar({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const hits = useMemo<Hit[]>(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return [];
-    const fromPages = Object.entries(pages)
-      .filter(([id, p]) => id !== "integration-new" && `${p.title} ${p.section}`.toLowerCase().includes(q))
-      .map(([id, p]) => ({ id: `p:${id}`, label: p.title, hint: p.section, go: () => onNavigate(id) }));
-    const fromIntegrations = integrations
-      .filter((i) => i.name.toLowerCase().includes(q))
-      .map((i) => ({ id: `i:${i.id}`, label: i.name, hint: "Integração", go: () => onOpenIntegration(i.id) }));
-    return [...fromIntegrations, ...fromPages].slice(0, 8);
-  }, [query, integrations, onNavigate, onOpenIntegration]);
+  const hits = useMemo<Hit[]>(
+    () =>
+      commandResults(query, integrations).map((c) => ({
+        id: c.id,
+        group: c.group,
+        label: c.label,
+        hint: c.hint,
+        go: () => ("page" in c.target ? onNavigate(c.target.page) : onOpenIntegration(c.target.integration, c.target.tab)),
+      })),
+    [query, integrations, onNavigate, onOpenIntegration],
+  );
 
   const pick = (h?: Hit) => {
     if (!h) return;
@@ -95,14 +89,17 @@ export function Topbar({
         ))}
       </nav>
 
-      <div className="tb-search" role="combobox" aria-expanded={open && hits.length > 0} aria-haspopup="listbox" aria-owns="tb-results">
+      <div className="tb-search">
         <Search size={15} aria-hidden="true" />
         <input
           ref={input}
-          aria-label="Buscar páginas e integrações"
+          role="combobox"
+          aria-expanded={open && hits.length > 0}
+          aria-label="Buscar ou executar comando (abre páginas e formulários; não executa tools)"
+          aria-activedescendant={open && hits[cursor] ? `cmd-${hits[cursor].id}` : undefined}
           aria-autocomplete="list"
-          aria-controls="tb-results"
-          placeholder="Buscar páginas e integrações…"
+          aria-controls={open && hits.length > 0 ? "tb-results" : undefined}
+          placeholder="Buscar ou pedir uma ação…"
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
@@ -128,12 +125,17 @@ export function Topbar({
         <kbd>Ctrl K</kbd>
         {open && hits.length > 0 && (
           <ul id="tb-results" role="listbox" className="tb-results">
-            {hits.map((h, i) => (
-              <li key={h.id} role="option" aria-selected={i === cursor} onMouseDown={(e) => e.preventDefault()} onClick={() => pick(h)}>
+            {hits.map((h, i) => [
+              i === 0 || hits[i - 1].group !== h.group ? (
+                <li key={`g-${h.group}`} role="presentation" className="cmdk-group">
+                  {h.group}
+                </li>
+              ) : null,
+              <li key={h.id} id={`cmd-${h.id}`} role="option" aria-selected={i === cursor} onMouseDown={(e) => e.preventDefault()} onClick={() => pick(h)}>
                 <strong>{h.label}</strong>
                 <small>{h.hint}</small>
-              </li>
-            ))}
+              </li>,
+            ])}
           </ul>
         )}
       </div>
@@ -148,16 +150,6 @@ export function Topbar({
             <ShieldCheck size={14} aria-hidden="true" /> Somente leitura
           </span>
         )}
-        <button
-          type="button"
-          className="tb-palette"
-          aria-pressed={palette === "indigo"}
-          onClick={togglePalette}
-          title="Alternar a paleta para comparar: Grafite (atual) ou Índigo 60/30/10 (Índigo Noturno, Pêssego Claro, Ciano Elétrico)"
-        >
-          <PaletteIcon size={14} aria-hidden="true" />
-          <span>{palette === "indigo" ? "Índigo" : "Grafite"}</span>
-        </button>
         <button type="button" className="tb-icon" aria-label={alerts ? `${alerts} falha(s) recentes — abrir Atividade` : "Atividade"} onClick={() => onNavigate("diagnostics")}>
           <Bell size={17} aria-hidden="true" />
           {alerts > 0 && <b>{alerts}</b>}

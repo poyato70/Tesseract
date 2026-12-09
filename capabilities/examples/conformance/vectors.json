@@ -1,0 +1,74 @@
+{
+  "description": "Vetores de conformidade do digest canônico (ADR-002). Gerados por implementação independente em Python (json.dumps sort_keys, separadores compactos, ensure_ascii=False) e verificados pela implementação TypeScript em tests/capabilities/governance.test.ts. Números com parte fracionária zero (ex.: 1.0) divergem entre linguagens: evite-os em contratos ou normalize para inteiro.",
+  "algorithm": "sha256(utf8(canonical_json))",
+  "vectors": [
+    {
+      "name": "objeto vazio",
+      "input": {},
+      "canonical": "{}",
+      "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "name": "ordem de chaves",
+      "input": {
+        "b": 1,
+        "a": [
+          3,
+          2,
+          1
+        ],
+        "A": true
+      },
+      "canonical": "{\"A\":true,\"a\":[3,2,1],\"b\":1}",
+      "digest": "sha256:884b60e1d80493b8f81a8dd74a1a74484aec097acd453129721501206f81d715"
+    },
+    {
+      "name": "aninhado",
+      "input": {
+        "z": {
+          "y": {
+            "x": null
+          }
+        },
+        "m": "texto"
+      },
+      "canonical": "{\"m\":\"texto\",\"z\":{\"y\":{\"x\":null}}}",
+      "digest": "sha256:5870493c30396374ff0f4583e3843cf50cd8eec8ee43dba6a7d7de6ba943bb89"
+    },
+    {
+      "name": "unicode e escape",
+      "input": {
+        "nome": "Orçamento \"anual\"\n",
+        "emoji": "é"
+      },
+      "canonical": "{\"emoji\":\"é\",\"nome\":\"Orçamento \\\"anual\\\"\\n\"}",
+      "digest": "sha256:d2754a936adaf2bb62564a638c99f130a1d0eb959b57afc971ef7d581b13e3dd"
+    },
+    {
+      "name": "numeros",
+      "input": {
+        "inteiro": 42,
+        "negativo": -7,
+        "fracao": 0.5,
+        "grande": 1234567890
+      },
+      "canonical": "{\"fracao\":0.5,\"grande\":1234567890,\"inteiro\":42,\"negativo\":-7}",
+      "digest": "sha256:aa2e95da9a662a1bde9e78de588b5f22b1eb386d5c0c5e00dcceff1d7760073f"
+    },
+    {
+      "name": "array de objetos",
+      "input": [
+        {
+          "b": 2,
+          "a": 1
+        },
+        {
+          "d": 4,
+          "c": 3
+        }
+      ],
+      "canonical": "[{\"a\":1,\"b\":2},{\"c\":3,\"d\":4}]",
+      "digest": "sha256:701f938d3d4d92413dab87b2cf2ca30bc0468f5bc12db3ab2c5c8df258e8c80c"
+    }
+  ]
+}

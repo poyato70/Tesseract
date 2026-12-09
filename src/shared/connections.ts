@@ -159,6 +159,8 @@ export type ToolDescriptor = {
   name: string;
   description?: string;
   inputSchema: Record<string, unknown>;
+  /** Presente só quando o servidor o anunciou (nunca inferido). */
+  outputSchema?: Record<string, unknown>;
   schemaHash: string;
   annotations?: Record<string, unknown>;
   _meta?: Record<string, unknown>;

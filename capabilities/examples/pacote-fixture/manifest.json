@@ -1,0 +1,62 @@
+{
+  "credentialRef": "none",
+  "decision": {
+    "at": "2026-12-08T11:00:00.000Z",
+    "by": "exemplo",
+    "kind": "accepted-locally",
+    "rationale": "Exemplo sintético para demonstrar a esteira.",
+    "scope": "local"
+  },
+  "endpointRef": "gov-fixture",
+  "exposurePolicy": "explicit-allowlist",
+  "integrationId": "example.gov-fixture",
+  "lifecycle": "candidate",
+  "limitations": [
+    "Evidência sintética: valida engenharia, não aprova produção."
+  ],
+  "operationMode": "read-only",
+  "provenance": {
+    "generatedAt": "2026-12-08T11:00:00.000Z",
+    "generator": "tesseract"
+  },
+  "schemaVersion": "0.1.0",
+  "source": {
+    "kind": "mcp",
+    "serverName": "tesseract-gov-fixture",
+    "serverVersion": "1.0.0"
+  },
+  "title": "Fixture de governança (sintética)",
+  "tools": [
+    {
+      "contractDigest": "sha256:45e1542cc836394adb8491426fbc29cafc4436f04831da95babc654ee1a45d43",
+      "contractRef": "contracts/finops_get_budget.json",
+      "evidenceRefs": [
+        "evidence/ev-fixture-get-budget-1.json"
+      ],
+      "exposedName": "finops_get_budget",
+      "operation": "read",
+      "policyRef": "policies/read-only.json",
+      "purpose": "Lê um orçamento SINTÉTICO por id.",
+      "sourceName": "fixture_get_budget",
+      "testRefs": [
+        "tests/finops_get_budget-1.json"
+      ]
+    },
+    {
+      "contractDigest": "sha256:0cd799bcbf2fb7907eb2c5e828d067332c0470005dd023ed631089339fd2dae3",
+      "contractRef": "contracts/finops_list_costs.json",
+      "evidenceRefs": [
+        "evidence/ev-fixture-list-costs-1.json"
+      ],
+      "exposedName": "finops_list_costs",
+      "operation": "read",
+      "policyRef": "policies/read-only.json",
+      "purpose": "Lista custos SINTÉTICOS por serviço num período.",
+      "sourceName": "fixture_list_costs",
+      "testRefs": [
+        "tests/finops_list_costs-1.json"
+      ]
+    }
+  ],
+  "transport": "stdio"
+}

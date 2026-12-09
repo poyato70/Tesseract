@@ -41,10 +41,19 @@ import { AgentService } from "./agents/service.js";
 import { LocalAgentRuntime } from "./agents/runtime.js";
 import { KnowledgeService } from "./knowledge/service.js";
 import { registerConnectionRoutes } from "./connections/routes.js";
+import { registerGovernanceRoutes } from "./governance/routes.js";
+import { GovernanceService } from "./governance/service.js";
+import { registerExplorerRoutes } from "./explorer/routes.js";
+import { AzureExplorerSource, InvestigationStore, SyntheticExplorerSource } from "./explorer/service.js";
+import { registerAllocationRoutes } from "./allocation/routes.js";
+import { registerAiRoutes } from "./ai/routes.js";
 import { selectionSchema } from "../shared/connections.js";
 import { assertApiSelection } from "./connections/data-provider.js";
 export type AppDeps = {
   config?: Config;
+  governance?: GovernanceService;
+  investigations?: InvestigationStore;
+  allocationFile?: string;
   store?: SessionStore;
   http?: ArmHttp;
   configStore?: ConfigStore;
@@ -248,7 +257,19 @@ export async function buildApp(deps: AppDeps = {}) {
       .status(e.status)
       .send({ code: e.code, message: e.message, requestId: String(req.id) });
   });
+  const governance = deps.governance ?? new GovernanceService();
+  registerExplorerRoutes(app, {
+    sources: { synthetic: new SyntheticExplorerSource(), azure: new AzureExplorerSource({ inventory, http, costs, budgets }) },
+    investigations: deps.investigations ?? new InvestigationStore(),
+    session,
+    context,
+    syntheticContext: (r: any) => context(r, true),
+  });
+  registerAllocationRoutes(app, { session, file: deps.allocationFile });
+  registerAiRoutes(app, { session });
+  registerGovernanceRoutes(app, { governance, mcps, session, mcpContext: (r: any) => context(r, true) });
   registerConnectionRoutes(app, {
+    governance,
     accesses,
     identity: identities,
     mcps,

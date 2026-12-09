@@ -1,5 +1,16 @@
 # Changelog
 
+## Evolução 2.2 — workbench FinOps (branch `evolucao/workbench-2.2`, não publicado como release)
+
+- Identidade visual única neumórfica clara; seletor Índigo/Grafite removido com migração automática da preferência (ADR-004). Tokens exportáveis (`docs/design-system/tokens.json`) e contraste medido (`npm run ds:contrast`).
+- Navegação por intenção em cinco áreas (Workspace, Engenharia, Investigação, Conhecimento, Configurações); endereços antigos continuam válidos (`docs/specs/mapa-de-rotas.md`).
+- Catálogo "O que posso fazer", Próximas ações, Ctrl+K que só navega, recuperação de erros, loader maior, abertura com hipercubo e mascote Tess.
+- Capability Governance: descoberta → candidato → evidência → pacote portável v0.1; CLI `npm run capability` independente do Tesseract; consumidor de referência de teste com allowlist e revogação.
+- FinOps Explorer (fonte sintética e Azure) com investigação que separa evidência de hipótese.
+- Cost Allocation Advisor: regras declarativas, decimal, conservação por moeda/período, CLI `npm run allocation`.
+- Fronteira de IA opcional sem provedor inventado; registro de pendências externas; runbooks; arquitetura-alvo v2 com diagramas Graphviz.
+- Detalhes: `docs/relatorios/missao-23.md`.
+
 ## Missão 22 — rebuild da experiência (não publicado)
 
 - Navegação reordenada: Início → Integrações → FinOps → Agentes e IA → Operação, em sidebar de vidro recolhível.

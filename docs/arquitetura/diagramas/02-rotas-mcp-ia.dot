@@ -1,0 +1,26 @@
+// Rotas MCP/API e IA são independentes. A rota MCP/API não depende de LLM.
+digraph rotas {
+  graph [rankdir=LR, fontname="Inter", fontsize=11, bgcolor="#ececec", pad=0.3, label="Rotas MCP/API × IA (v2)", labelloc=t];
+  node  [shape=box, style="rounded,filled", fillcolor="#efefef", color="#4a5161", fontname="Inter", fontsize=10];
+  edge  [color="#4a5161", fontname="Inter", fontsize=9];
+
+  ui [label="Interface (Next/React)"];
+  api [label="Servidor local (Fastify)\nsessão, CSRF, origem, loopback"];
+  gate [label="Gates de tool\naprovação + schemaHash\nread-only efetivo"];
+  mcp [label="Cliente MCP\n(STDIO allowlist / HTTP + SSRF)"];
+  azure [label="Adaptadores Azure\nARM, Cost, Budgets"];
+  aib [label="Fronteira AiProvider\nestado: indisponível /\nconfiguração pendente", fillcolor="#f1e7f8", color="#6b21a8"];
+  copilot [label="Chat pessoal opcional\n(conta do próprio usuário)"];
+  r1 [label="(a) agente hospedado na\nplataforma corporativa de IA", style="rounded,dotted,filled", color="#8a8f99", fontcolor="#5c6370"];
+  r2 [label="(b) agente customizado +\ninferência corporativa", style="rounded,dotted,filled", color="#8a8f99", fontcolor="#5c6370"];
+
+  ui -> api;
+  api -> gate -> mcp [label=" rota MCP"];
+  api -> azure [label=" rota API"];
+  api -> aib [label=" rota IA (separada)"];
+  aib -> r1 [style=dotted, label="condicional"];
+  aib -> r2 [style=dotted, label="condicional"];
+  ui -> copilot [style=dashed, label="opcional"];
+  aib -> gate [style=invis];
+  { rank=same; r1; r2; }
+}

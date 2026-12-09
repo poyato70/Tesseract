@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "0.1.0",
+  "id": "sintetico-proposto",
+  "version": "2026.11-2",
+  "official": false,
+  "precision": 2,
+  "mappings": [
+    { "id": "app-para-cc", "version": "2", "dimension": "application", "entries": { "portal-clientes": "CC-100", "analytics": "CC-200" } }
+  ],
+  "rules": [
+    { "id": "tag-direta", "type": "direct", "priority": 10, "match": { "costCenterTag": "CC-100" }, "target": "CC-100" },
+    { "id": "rede-por-trafego", "type": "driver", "priority": 20, "match": { "application": "rede-compartilhada" }, "driverName": "GB trafegados (sintético)", "driver": { "CC-100": "300", "CC-200": "700" } },
+    { "id": "por-aplicacao", "type": "mapping", "priority": 30, "match": { "environment": ["prod", "hml"] }, "table": "app-para-cc", "dimension": "application" }
+  ]
+}

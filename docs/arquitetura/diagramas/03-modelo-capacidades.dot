@@ -1,0 +1,28 @@
+// Modelo de capacidades: relações opcionais, não cadeia obrigatória MCP → Tool → Agente.
+digraph modelo {
+  graph [rankdir=TB, fontname="Inter", fontsize=11, bgcolor="#ececec", pad=0.3, label="Modelo de capacidades (v2)", labelloc=t];
+  node  [shape=record, style="rounded,filled", fillcolor="#efefef", color="#4a5161", fontname="Inter", fontsize=10];
+  edge  [color="#4a5161", fontname="Inter", fontsize=9];
+
+  integ [label="{IntegrationRef|id, preset, transporte\nendpointRef, credentialRef}"];
+  tool  [label="{ToolRef|sourceName, schemaHash\noperação read/write/unknown}"];
+  contract [label="{Contract|inputSchema original\noutputSchema se anunciado\ncontractDigest}"];
+  cap   [label="{Capability|nome amigável, objetivo\norigem, risco, disponibilidade}"];
+  ev    [label="{Evidence|ambiente, origem, resultado\nobservedAt, validade\nsanitizada}"];
+  pol   [label="{Policy|read-only, limites\nvalidação de argumentos}"];
+  cand  [label="{PromotionCandidate|estado DERIVADO\ndecisão local}"];
+  inv   [label="{Investigation|evidência, hipótese,\nlacuna, evento}"];
+  agent [label="{Agente|consumidor opcional}", style="rounded,dashed,filled"];
+  pkg   [label="{Pacote v0.1|manifest + contratos +\npolíticas + testes + evidências}", fillcolor="#dfe6f7", color="#1d4ed8"];
+
+  integ -> tool [label="anuncia 0..n"];
+  tool -> contract [label="1"];
+  cap -> tool [label="usa 0..n"];
+  cap -> integ [label="ou nativa (0)", style=dashed];
+  ev -> contract [label="pertence a"];
+  cand -> tool [label="seleciona 1..n (leitura)"];
+  cand -> ev; cand -> pol;
+  cand -> pkg [label="exporta"];
+  agent -> cap [label="consome (opcional)", style=dashed];
+  inv -> ev [label="cita"];
+}

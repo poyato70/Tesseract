@@ -1,0 +1,28 @@
+{
+  "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+  },
+  "description": "Lê um orçamento SINTÉTICO por id.",
+  "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+      "budgetId": {
+        "maxLength": 40,
+        "minLength": 1,
+        "type": "string"
+      }
+    },
+    "required": [
+      "budgetId"
+    ],
+    "type": "object"
+  },
+  "observedAt": "2026-12-08T09:00:00.000Z",
+  "outputSchemaOrigin": "absent",
+  "schemaVersion": "0.1.0",
+  "serverVersion": "1.0.0",
+  "sourceName": "fixture_get_budget"
+}

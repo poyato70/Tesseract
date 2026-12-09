@@ -41,12 +41,23 @@ import { Accesses } from "./pages/Accesses.js";
 import { Agents } from "./pages/Agents.js";
 import { FinOpsCorrelation } from "./pages/FinOpsCorrelation.js";
 import { GlobalObservability } from "./pages/GlobalObservability.js";
+import { Capabilities } from "./pages/Capabilities.js";
+import { Explorer } from "./pages/Explorer.js";
+import { Allocation } from "./pages/Allocation.js";
+import { Governance } from "./pages/Governance.js";
+import { AiSettings } from "./pages/AiSettings.js";
+import { DesignSystem } from "./pages/DesignSystem.js";
+import { NextActions } from "./shell/NextActions.js";
+import { Opening } from "./ds/Opening.js";
+import { LoadingBlock } from "./ds/index.js";
 
 const LazyTesseractOpening = lazy(async () => {
   const module = await import("./pages/TesseractOpening.js");
   return { default: module.TesseractOpening };
 });
 
+/** Páginas do design system que já desenham o próprio cabeçalho (área, título e descrição). */
+const OWN_HEADER = new Set(["capabilities", "explorer", "allocation", "governance", "ai-settings", "design-system"]);
 /** Páginas que consultam a Azure diretamente e precisam de login e escopo. */
 const azurePages = ["costs", "tag-costs", "forecast", "budgets", "benefits", "chat", "hubs", "api-lab", "finops-correlation"];
 const inventoryPages = ["costs", "tag-costs", "forecast", "budgets", "benefits", "chat", "hubs", "api-lab"];
@@ -446,13 +457,13 @@ export function App() {
           onCrumb={(id) => navigate(id)}
           integrations={mcpProfiles.filter((p) => p.id !== "default")}
           onNavigate={(id) => navigate(id)}
-          onOpenIntegration={(id) => openIntegration(id)}
+          onOpenIntegration={(id, tab) => openIntegration(id, tab)}
           alerts={recentFailures}
           session={{ label: boot?.authenticated ? `Azure · ${activeAccess?.name || "conectado"}` : "Azure · desconectado", online: !!boot?.authenticated }}
         />
 
         <div className="lx-content">
-          {route.page !== "integration" && page !== "home" && (
+          {route.page !== "integration" && page !== "home" && !OWN_HEADER.has(page) && (
             <div className="lx-page-head">
               <span className="ov-eyebrow">{routeSection(route).toUpperCase()}</span>
               <h1>{routeTitle(route)}</h1>
@@ -586,6 +597,23 @@ export function App() {
             />
           )}
 
+          {page === "home" && (
+            <NextActions authenticated={!!boot?.authenticated} integrations={mcpProfiles.length} onNavigate={(id) => navigate(id)} onLogin={() => navigate("accesses")} />
+          )}
+          {page === "capabilities" && boot && (
+            <Capabilities
+              authenticated={!!boot?.authenticated}
+              integrations={mcpProfiles as any}
+              onNavigate={(id) => navigate(id)}
+              onOpenIntegration={(id, tab) => openIntegration(id, tab)}
+            />
+          )}
+          {page === "explorer" && boot && <Explorer authenticated={!!boot?.authenticated} onLogin={() => navigate("accesses")} />}
+          {page === "allocation" && boot && <Allocation />}
+          {page === "governance" && boot && <Governance onOpenIntegration={(id, tab) => openIntegration(id, tab)} />}
+          {page === "ai-settings" && boot && <AiSettings onOpenChat={() => navigate("chat")} />}
+          {page === "design-system" && <DesignSystem />}
+          {!boot && ["explorer", "allocation", "governance", "ai-settings", "capabilities"].includes(page) && <LoadingBlock label="Abrindo sessão local…" />}
           {page === "home" && (
             <Overview
               profiles={mcpProfiles}
@@ -869,6 +897,7 @@ export function App() {
           </footer>
         </div>
       </main>
+      <Opening />
       {openingOpen && (
         <Suspense fallback={<div className="opening-loading" role="status">Preparando animação…</div>}>
           <LazyTesseractOpening onClose={closeOpening} />

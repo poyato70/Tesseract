@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   Activity,
   ArrowRight,
-  Bot,
+
   Box,
   ChevronDown,
   ChevronRight,
@@ -26,64 +26,80 @@ import { APP_VERSION } from "../../shared/version.js";
 type Item = { id: string; label: string };
 type Group = { id: string; label: string; Icon: typeof LayoutDashboard; items?: Item[]; first?: string };
 
+/** Navegação por intenção (UX-08): cinco áreas, cada uma com suas tarefas. */
 export const menu: Group[] = [
-  { id: "home", label: "Centro operacional", Icon: LayoutDashboard },
   {
-    id: "g-integrations",
-    label: "Integrações",
+    id: "g-workspace",
+    label: "Workspace",
+    Icon: LayoutDashboard,
+    first: "home",
+    items: [
+      { id: "home", label: "Visão geral" },
+      { id: "capabilities", label: "O que posso fazer" },
+    ],
+  },
+  {
+    id: "g-engineering",
+    label: "Engenharia",
     Icon: Plug,
     first: "integrations",
     items: [
-      { id: "integrations", label: "Minhas integrações" },
-      { id: "catalog", label: "Catálogo" },
-      { id: "accesses", label: "Credenciais" },
+      { id: "integrations", label: "Integrações" },
+      { id: "catalog", label: "Adicionar integração" },
+      { id: "governance", label: "Homologação" },
+      { id: "api-lab", label: "Laboratório de APIs" },
+      { id: "agents", label: "Agentes" },
+      { id: "agent-lab", label: "Avaliação de agentes" },
     ],
   },
   {
-    id: "g-finops",
-    label: "FinOps",
+    id: "g-investigation",
+    label: "Investigação",
     Icon: WalletCards,
-    first: "costs",
+    first: "explorer",
     items: [
+      { id: "explorer", label: "FinOps Explorer" },
+      { id: "allocation", label: "Alocação de custos" },
       { id: "costs", label: "Custos" },
-      { id: "tag-costs", label: "Por tag" },
-      { id: "forecast", label: "Forecast" },
-      { id: "budgets", label: "Budgets" },
+      { id: "forecast", label: "Previsão" },
+      { id: "budgets", label: "Orçamentos" },
       { id: "benefits", label: "Compromissos" },
       { id: "multicloud", label: "Multicloud" },
-      { id: "copilot-seats", label: "Licenças Copilot" },
+      { id: "copilot-seats", label: "Licenças" },
       { id: "hubs", label: "FinOps Hub" },
+      { id: "tag-costs", label: "Custos por tag" },
       { id: "finops-correlation", label: "Correlação MCP" },
-      { id: "api-lab", label: "Laboratório de APIs" },
-    ],
-  },
-  {
-    id: "g-ai",
-    label: "Agentes e IA",
-    Icon: Bot,
-    first: "chat",
-    items: [
-      { id: "chat", label: "Chat" },
-      { id: "agents", label: "Agentes" },
-      { id: "agent-lab", label: "Avaliação" },
-      { id: "knowledge", label: "Conhecimento" },
       { id: "investigations", label: "Investigações" },
     ],
   },
   {
-    id: "g-ops",
-    label: "Operação",
-    Icon: Activity,
-    first: "diagnostics",
+    id: "g-knowledge",
+    label: "Conhecimento",
+    Icon: Box,
+    first: "knowledge",
     items: [
-      { id: "diagnostics", label: "Atividade" },
+      { id: "knowledge", label: "Artefatos e skills" },
+      { id: "chat", label: "Assistente (opcional)" },
+      { id: "help", label: "Guia" },
+    ],
+  },
+  {
+    id: "g-settings",
+    label: "Configurações",
+    Icon: Activity,
+    first: "accesses",
+    items: [
+      { id: "accesses", label: "Credenciais" },
+      { id: "diagnostics", label: "Diagnóstico" },
       { id: "new_features_ux", label: "Observabilidade" },
+      { id: "ai-settings", label: "Assistência de IA" },
+      { id: "design-system", label: "Design system" },
     ],
   },
 ];
 
 export function groupOf(page: string) {
-  if (page === "integration" || page === "integration-new") return "g-integrations";
+  if (page === "integration" || page === "integration-new") return "g-engineering";
   return menu.find((g) => g.items?.some((i) => i.id === page))?.id;
 }
 
@@ -244,7 +260,7 @@ export function Sidebar({
                           </button>
                         </li>
                       ))}
-                      {g.id === "g-integrations" && recent && (
+                      {g.id === "g-engineering" && recent && (
                         <li>
                           <button type="button" className={`sb-recent${recent.active ? " is-current" : ""}`} aria-current={recent.active ? "page" : undefined} onClick={() => {
                             recent.onClick();

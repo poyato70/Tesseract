@@ -10,7 +10,13 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "test:e2e": "playwright test",
-    "test:e2e:m22": "playwright test -c playwright.m22.config.ts"
+    "test:e2e:m22": "playwright test -c playwright.m22.config.ts",
+    "capability": "tsx src/capabilities/cli.ts",
+    "allocation": "tsx src/allocation/cli.ts",
+    "reference-consumer": "tsx capabilities/reference-consumer/server.ts",
+    "ds:contrast": "tsx scripts/ds-contrast.ts",
+    "test:e2e:e22": "playwright test -c playwright.e22.config.ts",
+    "ds:tokens": "tsx scripts/ds-tokens.ts"
   },
   "dependencies": {
     "@aws-sdk/client-cost-explorer": "3.1164.0",
@@ -23,6 +29,8 @@
     "@modelcontextprotocol/sdk": "1.32.2",
     "@radix-ui/react-slot": "1.5.0",
     "@tailwindcss/postcss": "4.3.5",
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "decimal.js": "10.6.0",

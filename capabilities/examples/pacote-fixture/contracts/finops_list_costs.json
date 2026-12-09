@@ -1,0 +1,27 @@
+{
+  "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+  },
+  "description": "Lista custos SINTÉTICOS por serviço num período.",
+  "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "properties": {
+      "period": {
+        "pattern": "^\\d{4}-\\d{2}$",
+        "type": "string"
+      }
+    },
+    "required": [
+      "period"
+    ],
+    "type": "object"
+  },
+  "observedAt": "2026-12-08T09:00:00.000Z",
+  "outputSchemaOrigin": "absent",
+  "schemaVersion": "0.1.0",
+  "serverVersion": "1.0.0",
+  "sourceName": "fixture_list_costs"
+}

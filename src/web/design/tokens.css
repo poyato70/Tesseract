@@ -1,0 +1,167 @@
+/*
+ * TESSERACT — design tokens (fonte de verdade em runtime). ADR-004.
+ * Espelhados em docs/design-system/tokens.json (formato W3C Design Tokens);
+ * tests/web/design-tokens.test.ts garante que os dois não divergem.
+ * Carregado por último: as variáveis legadas (--lx-*, --nm-*, --neo-*) passam
+ * a apontar para estes tokens, sem segunda paleta.
+ */
+:root,
+html[data-theme="dark"] {
+  color-scheme: light;
+
+  /* ---- cor: superfície única (60%) ---- */
+  --ds-surface: #ececec;
+  --ds-surface-raised: #efefef;
+  --ds-surface-sunken: #e3e4e6;
+  --ds-surface-overlay: #f3f3f4;
+  --ds-line: rgba(15, 23, 42, 0.1);
+  --ds-line-strong: rgba(15, 23, 42, 0.2);
+
+  /* ---- cor: texto (30%) ---- */
+  --ds-text: #1b2230;
+  --ds-text-secondary: #4a5161;
+  --ds-text-tertiary: #5c6370;
+  --ds-text-on-accent: #ffffff;
+
+  /* ---- cor: ação e foco (10%) ---- */
+  --ds-accent: #1d4ed8;
+  --ds-accent-hover: #1e40af;
+  --ds-accent-soft: rgba(29, 78, 216, 0.1);
+  --ds-focus: #2563eb;
+
+  /* ---- cor: semântica (só estado; sempre com texto e ícone) ---- */
+  --ds-success: #166534;
+  --ds-success-soft: #dcefe3;
+  --ds-warning: #8a4b00;
+  --ds-warning-soft: #f7ead2;
+  --ds-danger: #b42318;
+  --ds-danger-soft: #f6dedb;
+  --ds-running: #9a3f06;
+  --ds-running-soft: #f8e5d6;
+  --ds-info: #1d4ed8;
+  --ds-info-soft: #dfe6f7;
+  --ds-synthetic: #6b21a8;
+  --ds-synthetic-soft: #f1e7f8;
+
+  /* ---- elevação (neumorfismo; nunca é o único sinal) ---- */
+  --ds-elev-0: none;
+  --ds-elev-1: 6px 6px 12px rgba(15, 23, 42, 0.12), -6px -6px 12px rgba(255, 255, 255, 0.9);
+  --ds-elev-2: 12px 12px 24px rgba(15, 23, 42, 0.13), -12px -12px 24px rgba(255, 255, 255, 0.95);
+  --ds-elev-3: 20px 20px 40px rgba(15, 23, 42, 0.16), -20px -20px 40px rgba(255, 255, 255, 0.95);
+  --ds-inset: inset 4px 4px 8px rgba(15, 23, 42, 0.14), inset -4px -4px 8px rgba(255, 255, 255, 0.85);
+
+  /* ---- forma ---- */
+  --ds-radius-sm: 12px;
+  --ds-radius-md: 20px;
+  --ds-radius-lg: 28px;
+  --ds-radius-pill: 9999px;
+  --ds-border-width: 1px;
+
+  /* ---- espaço (escala 4/8) ---- */
+  --ds-space-1: 4px;
+  --ds-space-2: 8px;
+  --ds-space-3: 16px;
+  --ds-space-4: 24px;
+  --ds-space-5: 32px;
+  --ds-space-6: 48px;
+  --ds-space-7: 64px;
+
+  /* ---- tipografia ---- */
+  --ds-font: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --ds-font-mono: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  --ds-text-xs: 12px;
+  --ds-text-sm: 13px;
+  --ds-text-md: 14px;
+  --ds-text-lg: 16px;
+  --ds-text-xl: 20px;
+  --ds-text-2xl: 26px;
+
+  /* ---- controles e ícones ---- */
+  --ds-target: 44px;
+  --ds-control-h: 40px;
+  --ds-icon-sm: 16px;
+  --ds-icon-md: 20px;
+  --ds-icon-lg: 24px;
+
+  /* ---- movimento ---- */
+  --ds-motion-fast: 120ms;
+  --ds-motion-base: 180ms;
+  --ds-motion-slow: 320ms;
+  --ds-ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* ---- ponte para as variáveis legadas ---- */
+  --lx-bg: var(--ds-surface);
+  --lx-bg-2: var(--ds-surface);
+  --lx-panel: var(--ds-surface-raised);
+  --lx-panel-2: var(--ds-surface-sunken);
+  --lx-line: var(--ds-line);
+  --lx-line-strong: var(--ds-line-strong);
+  --lx-text: var(--ds-text);
+  --lx-muted: var(--ds-text-secondary);
+  --lx-faint: var(--ds-text-tertiary);
+  --lx-cyan: var(--ds-accent);
+  --primary: var(--ds-accent);
+  --primary-text: var(--ds-accent);
+  --lx-ok: var(--ds-success);
+  --lx-warn: var(--ds-warning);
+  --lx-err: var(--ds-danger);
+  --lx-orange: var(--ds-running);
+  --nm-out: var(--ds-elev-1);
+  --nm-out-sm: 4px 4px 8px rgba(15, 23, 42, 0.1), -4px -4px 8px rgba(255, 255, 255, 0.85);
+  --nm-in: var(--ds-inset);
+  --glass-bg: var(--ds-surface-raised);
+  --glass-line: var(--ds-line);
+  --neo-base: var(--ds-surface);
+  --neo-surface: var(--ds-surface);
+  --neo-raised: var(--ds-surface-raised);
+  --neo-recessed: var(--ds-surface-sunken);
+  --neo-deep: var(--ds-surface-sunken);
+  --neo-cyan: var(--ds-accent);
+  --neo-text: var(--ds-text);
+  --neo-text-secondary: var(--ds-text-secondary);
+  --neo-success: var(--ds-success);
+  --neo-warning: var(--ds-warning);
+  --neo-critical: var(--ds-danger);
+  --neo-shadow-raised: var(--ds-elev-1);
+  --neo-shadow-recessed: var(--ds-inset);
+}
+
+html,
+body {
+  background: var(--ds-surface);
+  color: var(--ds-text);
+}
+
+/* foco sempre visível (WCAG 2.4.7 / 2.4.11) */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--ds-focus) !important;
+  outline-offset: 2px;
+}
+
+/* estados interativos padrão para botões do sistema */
+:where(.lx-btn, .ds-btn):disabled {
+  opacity: 0.55;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* scrollbar com thumb arredondado */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(15, 23, 42, 0.28) transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(15, 23, 42, 0.28);
+  border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

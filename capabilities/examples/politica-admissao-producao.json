@@ -1,0 +1,6 @@
+{
+  "schemaVersion": "0.1.0",
+  "requireRealEvidence": true,
+  "maxEvidenceAgeDays": 30,
+  "allowedEnvironments": ["engineering", "real-authorized"]
+}
