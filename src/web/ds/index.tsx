@@ -3,7 +3,7 @@
  * só cor ou só sombra. Usados pelas páginas novas e pelo catálogo de variantes
  * (Configurações → Design system).
  */
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import { AlertTriangle, CheckCircle2, CircleDashed, Info, Loader2, OctagonAlert, RotateCcw, ShieldAlert, X } from "lucide-react";
 import { TesseractLoader } from "../flow/TesseractLoader.js";
 import { Tess } from "./Tess.js";
@@ -60,13 +60,29 @@ export function Card({ title, actions, children, className = "", as: As = "secti
   );
 }
 
+/**
+ * Cabeçalho de página. Visual First (missão 24): a descrição longa fica recolhida
+ * em "Sobre esta tela" — leitura sob demanda, sem sair do contexto. Avisos de
+ * risco não usam este campo: continuam visíveis como Callout na própria tela.
+ */
 export function PageHeader({ area, title, description, actions }: { area: string; title: string; description?: ReactNode; actions?: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
   return (
     <header className="ds-page-head">
       <div>
         <p className="ds-eyebrow">{area}</p>
         <h1>{title}</h1>
-        {description && <p className="ds-lead">{description}</p>}
+        {description && (
+          <>
+            <button type="button" className="ds-about" aria-expanded={open} aria-controls={id} onClick={() => setOpen((v) => !v)}>
+              <Info size={14} aria-hidden="true" /> {open ? "Ocultar explicação" : "Sobre esta tela"}
+            </button>
+            <p id={id} className="ds-lead" hidden={!open}>
+              {description}
+            </p>
+          </>
+        )}
       </div>
       {actions && <div className="ds-page-actions">{actions}</div>}
     </header>

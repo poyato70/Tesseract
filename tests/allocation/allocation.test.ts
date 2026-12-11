@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { Decimal } from "decimal.js";
 import { allocate, compareScenarios, split, UNALLOCATED, validateRuleSet, RuleSetError } from "../../src/allocation/engine.js";
 import { parseCostCsv, CsvError } from "../../src/allocation/csv.js";
@@ -93,7 +94,7 @@ describe("ALLOC-04 · simulação não escreve em fonte", () => {
 describe("ALLOC-05 · executável sem Tesseract e sem LLM", () => {
   it("a CLI reproduz o cálculo a partir dos arquivos", () => {
     const out = join(mkdtempSync(join(tmpdir(), "alloc-")), "r.json");
-    expect(cli(["run", "--data", ex("custos-sinteticos.csv").pathname, "--rules", ex("regras-atuais.json").pathname, "--out", out])).toBe(0);
+    expect(cli(["run", "--data", fileURLToPath(ex("custos-sinteticos.csv")), "--rules", fileURLToPath(ex("regras-atuais.json")), "--out", out])).toBe(0);
     const r = JSON.parse(readFileSync(out, "utf8"));
     expect(r.ruleSet.official).toBe(false);
     const imported = parseCostCsv(readFileSync(ex("custos-sinteticos.csv"), "utf8"), "imported");

@@ -47,9 +47,10 @@ import { Allocation } from "./pages/Allocation.js";
 import { Governance } from "./pages/Governance.js";
 import { AiSettings } from "./pages/AiSettings.js";
 import { DesignSystem } from "./pages/DesignSystem.js";
-import { NextActions } from "./shell/NextActions.js";
 import { Opening } from "./ds/Opening.js";
 import { LoadingBlock } from "./ds/index.js";
+import { MapPage, type GovIntent } from "./visual/MapPage.js";
+import { DiscoveryBoard } from "./visual/DiscoveryBoard.js";
 
 const LazyTesseractOpening = lazy(async () => {
   const module = await import("./pages/TesseractOpening.js");
@@ -57,7 +58,7 @@ const LazyTesseractOpening = lazy(async () => {
 });
 
 /** Páginas do design system que já desenham o próprio cabeçalho (área, título e descrição). */
-const OWN_HEADER = new Set(["capabilities", "explorer", "allocation", "governance", "ai-settings", "design-system"]);
+const OWN_HEADER = new Set(["capabilities", "explorer", "allocation", "governance", "ai-settings", "design-system", "discovery-board"]);
 /** Páginas que consultam a Azure diretamente e precisam de login e escopo. */
 const azurePages = ["costs", "tag-costs", "forecast", "budgets", "benefits", "chat", "hubs", "api-lab", "finops-correlation"];
 const inventoryPages = ["costs", "tag-costs", "forecast", "budgets", "benefits", "chat", "hubs", "api-lab"];
@@ -71,6 +72,8 @@ export function App() {
   const [insight, setInsight] = useState<{ text: string; source: string; requestId: string }>();
   const [connectionFeedback, setConnectionFeedback] = useState<{ id: string; kind: "pending" | "success" | "error"; message: string }>();
   const [hubId, setHubId] = useState("");
+  /** Intenção do Mapa/Board para a Homologação (criar tool a partir de uma descoberta, abrir candidato). */
+  const [govIntent, setGovIntent] = useState<GovIntent & { n: number }>();
   const [draft, setDraft] = useState<Record<string, any>>();
   const [recentId, setRecentId] = useState(() => (route.page === "integration" ? route.connectionId : ""));
   const [settingsLoaded, setSettingsLoaded] = useState(false);
@@ -132,6 +135,9 @@ export function App() {
   }, []);
   useEffect(() => setPageInfo(undefined), [page]);
   useEffect(() => {
+    if (page !== "governance") setGovIntent(undefined);
+  }, [page]);
+  useEffect(() => {
     document.title = `${route.page === "integration" ? mcpProfiles.find((p) => p.id === route.connectionId)?.name || "Integração" : routeTitle(route)} · TESSERACT`;
   }, [route, mcpProfiles]);
 
@@ -188,7 +194,7 @@ export function App() {
     };
   }, []);
   // Estados vivos: as telas de integração atualizam conexões e diagnóstico a cada 15 s.
-  const livePage = ["home", "integrations", "integration"].includes(page);
+  const livePage = ["home", "overview", "integrations", "integration"].includes(page);
   useEffect(() => {
     if (!livePage || !settingsLoaded) return;
     const controller = new AbortController();
@@ -424,9 +430,10 @@ export function App() {
   const crumbs = [
     { label: "Tesseract", page: "home" },
     ...(page === "home"
-      ? [{ label: "Centro operacional" }]
+      ? [{ label: "Mapa do ecossistema" }]
       : [
-          { label: routeSection(route), page: route.page === "integration" ? "integrations" : undefined },
+          // Área e página com o mesmo nome (ex.: Discovery Board) aparecem uma vez só.
+          ...(routeSection(route) === routeTitle(route) ? [] : [{ label: routeSection(route), page: route.page === "integration" ? "integrations" : undefined }]),
           { label: route.page === "integration" ? integration?.name || "Integração" : routeTitle(route) },
         ]),
   ];
@@ -598,7 +605,33 @@ export function App() {
           )}
 
           {page === "home" && (
-            <NextActions authenticated={!!boot?.authenticated} integrations={mcpProfiles.length} onNavigate={(id) => navigate(id)} onLogin={() => navigate("accesses")} />
+            <MapPage
+              profiles={mcpProfiles}
+              accesses={accesses}
+              agents={agentProfiles}
+              events={diagnosticEvents}
+              loaded={settingsLoaded}
+              authenticated={!!boot?.authenticated}
+              activeAccessId={boot?.activeAccessId}
+              principalKind={boot?.principalKind}
+              onNavigate={(id) => navigate(id)}
+              onOpenIntegration={openIntegration}
+              onGovernance={(intent) => {
+                setGovIntent({ ...intent, n: Date.now() });
+                navigate("governance");
+              }}
+              onLogin={() => navigate("accesses")}
+            />
+          )}
+          {page === "discovery-board" && (
+            <DiscoveryBoard
+              onNavigate={(id) => navigate(id)}
+              onOpenIntegration={(id, tab) => openIntegration(id, tab)}
+              onGovernance={(intent) => {
+                setGovIntent({ ...intent, n: Date.now() });
+                navigate("governance");
+              }}
+            />
           )}
           {page === "capabilities" && boot && (
             <Capabilities
@@ -610,11 +643,11 @@ export function App() {
           )}
           {page === "explorer" && boot && <Explorer authenticated={!!boot?.authenticated} onLogin={() => navigate("accesses")} />}
           {page === "allocation" && boot && <Allocation />}
-          {page === "governance" && boot && <Governance onOpenIntegration={(id, tab) => openIntegration(id, tab)} />}
+          {page === "governance" && boot && <Governance key={govIntent?.n || 0} intent={govIntent} onOpenIntegration={(id, tab) => openIntegration(id, tab)} />}
           {page === "ai-settings" && boot && <AiSettings onOpenChat={() => navigate("chat")} />}
           {page === "design-system" && <DesignSystem />}
           {!boot && ["explorer", "allocation", "governance", "ai-settings", "capabilities"].includes(page) && <LoadingBlock label="Abrindo sessão local…" />}
-          {page === "home" && (
+          {page === "overview" && (
             <Overview
               profiles={mcpProfiles}
               accesses={accesses}

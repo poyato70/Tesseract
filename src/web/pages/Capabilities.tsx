@@ -58,7 +58,7 @@ export function Capabilities({
   return (
     <div className="ds-stack">
       <PageHeader
-        area="Workspace"
+        area="Capabilities"
         title="O que posso fazer"
         description="Capacidades disponíveis agora: funcionalidades nativas e tools das suas integrações. Descoberta não é autorização; autorização de leitura numa sessão não é homologação."
       />

@@ -53,7 +53,7 @@ export function Allocation() {
   return (
     <div className="ds-stack">
       <PageHeader
-        area="Investigação"
+        area="Capabilities · Cost Allocation Advisor"
         title="Alocação de custos"
         description="Aplique regras declarativas a um conjunto de despesas, veja o que fica sem alocação e compare o cenário atual com uma proposta. Cálculo determinístico, sem IA; simulação não escreve em nenhuma fonte."
       />

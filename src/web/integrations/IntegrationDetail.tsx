@@ -21,6 +21,7 @@ import { advisorListArguments, advisorListTool } from "../../shared/advisor-quic
 import { manageRequest } from "../api.js";
 import type { IntegrationTab } from "../shell/routes.js";
 import { LiveDiagram, Ring } from "./LiveDiagram.js";
+import { McpDashboard } from "../visual/McpDashboard.js";
 import { IntegrationForm } from "./IntegrationForm.js";
 import { ToolTester, runTool, defaultArguments } from "./ToolTester.js";
 import {
@@ -271,6 +272,7 @@ export function IntegrationDetail({
 
       {tab === "visao" && (
         <>
+          <McpDashboard profile={profile} events={events} tools={tools} identityActive={identityActive} onTab={(t) => onTab(t)} />
           <div className="idt-main">
             <div className="idt-left">
               <section className="idt-canvas" aria-label="Diagrama">

@@ -1,5 +1,14 @@
 # Changelog
 
+## Missão 24 — Visual First (não publicado)
+
+- Mapa do ecossistema (`/`) como entrada principal: Flowchart com dados reais (identidades, Capability Registry, servidores MCP com tools, fontes, capacidades nativas, capabilities governadas, agentes), busca, filtros, zoom, legenda e painel contextual com resumo executivo, avisos críticos e ações com efeito declarado. "Criar Tool" abre a Homologação com a descoberta selecionada; "Ver JSON" mostra cadastro público e contratos.
+- FinOps Discovery Board (`/discovery`): Necessidade (gap explícito) → Descoberta → Experimento → Validação → Decisão, a partir dos estados reais da Homologação.
+- Painel operacional em cada integração MCP (aba Visão), com métricas só dos eventos da sessão e gaps de observabilidade explícitos.
+- Navegação em nove áreas por jornada (documento estratégico §9), sem mudar rotas; painel anterior em `/workspace/centro-operacional`.
+- Paleta Visual First (ADR-007): marfim, menta para ação/seleção, vermelho só semântico; 24/24 pares de contraste AA; descrições de página recolhidas em "Sobre esta tela".
+- Documentação: `docs/ux-refactor/`; relatório `docs/relatorios/missao-24.md`.
+
 ## Evolução 2.2 — workbench FinOps (branch `evolucao/workbench-2.2`, não publicado como release)
 
 - Identidade visual única neumórfica clara; seletor Índigo/Grafite removido com migração automática da preferência (ADR-004). Tokens exportáveis (`docs/design-system/tokens.json`) e contraste medido (`npm run ds:contrast`).

@@ -1,5 +1,6 @@
 /*
- * TESSERACT — design tokens (fonte de verdade em runtime). ADR-004.
+ * TESSERACT — design tokens (fonte de verdade em runtime). ADR-004, paleta ADR-007
+ * (Visual First: marfim, menta como ação/seleção, vermelho só semântico).
  * Espelhados em docs/design-system/tokens.json (formato W3C Design Tokens);
  * tests/web/design-tokens.test.ts garante que os dois não divergem.
  * Carregado por último: as variáveis legadas (--lx-*, --nm-*, --neo-*) passam
@@ -10,32 +11,37 @@ html[data-theme="dark"] {
   color-scheme: light;
 
   /* ---- cor: superfície única (60%) ---- */
-  --ds-surface: #ececec;
-  --ds-surface-raised: #efefef;
-  --ds-surface-sunken: #e3e4e6;
-  --ds-surface-overlay: #f3f3f4;
-  --ds-line: rgba(15, 23, 42, 0.1);
-  --ds-line-strong: rgba(15, 23, 42, 0.2);
+  --ds-surface: #f3f0ea;
+  --ds-surface-raised: #f8f6f1;
+  --ds-surface-sunken: #e9e5dd;
+  --ds-surface-overlay: #fbfaf7;
+  --ds-line: rgba(62, 52, 36, 0.11);
+  --ds-line-strong: rgba(62, 52, 36, 0.22);
 
   /* ---- cor: texto (30%) ---- */
-  --ds-text: #1b2230;
-  --ds-text-secondary: #4a5161;
-  --ds-text-tertiary: #5c6370;
+  --ds-text: #1d2420;
+  --ds-text-secondary: #47504b;
+  --ds-text-tertiary: #565f5a;
   --ds-text-on-accent: #ffffff;
 
   /* ---- cor: ação e foco (10%) ---- */
-  --ds-accent: #1d4ed8;
-  --ds-accent-hover: #1e40af;
-  --ds-accent-soft: rgba(29, 78, 216, 0.1);
-  --ds-focus: #2563eb;
+  --ds-accent: #0b6b47;
+  --ds-accent-hover: #085637;
+  --ds-accent-soft: rgba(11, 107, 71, 0.1);
+  --ds-focus: #0a7d52;
+  /* menta (Visual First, ADR-007): preenchimento de ação primária e seleção */
+  --ds-mint: #bfead4;
+  --ds-mint-soft: #e3f5ea;
+  --ds-mint-strong: #278f63;
+  --ds-on-mint: #0b3324;
 
   /* ---- cor: semântica (só estado; sempre com texto e ícone) ---- */
   --ds-success: #166534;
-  --ds-success-soft: #dcefe3;
+  --ds-success-soft: #d9f0e2;
   --ds-warning: #8a4b00;
   --ds-warning-soft: #f7ead2;
   --ds-danger: #b42318;
-  --ds-danger-soft: #f6dedb;
+  --ds-danger-soft: #f7dcd8;
   --ds-running: #9a3f06;
   --ds-running-soft: #f8e5d6;
   --ds-info: #1d4ed8;
@@ -45,10 +51,10 @@ html[data-theme="dark"] {
 
   /* ---- elevação (neumorfismo; nunca é o único sinal) ---- */
   --ds-elev-0: none;
-  --ds-elev-1: 6px 6px 12px rgba(15, 23, 42, 0.12), -6px -6px 12px rgba(255, 255, 255, 0.9);
-  --ds-elev-2: 12px 12px 24px rgba(15, 23, 42, 0.13), -12px -12px 24px rgba(255, 255, 255, 0.95);
-  --ds-elev-3: 20px 20px 40px rgba(15, 23, 42, 0.16), -20px -20px 40px rgba(255, 255, 255, 0.95);
-  --ds-inset: inset 4px 4px 8px rgba(15, 23, 42, 0.14), inset -4px -4px 8px rgba(255, 255, 255, 0.85);
+  --ds-elev-1: 6px 6px 12px rgba(92, 76, 52, 0.13), -6px -6px 12px rgba(255, 255, 255, 0.92);
+  --ds-elev-2: 12px 12px 24px rgba(92, 76, 52, 0.13), -12px -12px 24px rgba(255, 255, 255, 0.95);
+  --ds-elev-3: 20px 20px 40px rgba(92, 76, 52, 0.15), -20px -20px 40px rgba(255, 255, 255, 0.95);
+  --ds-inset: inset 4px 4px 8px rgba(92, 76, 52, 0.14), inset -4px -4px 8px rgba(255, 255, 255, 0.88);
 
   /* ---- forma ---- */
   --ds-radius-sm: 12px;
@@ -107,7 +113,7 @@ html[data-theme="dark"] {
   --lx-err: var(--ds-danger);
   --lx-orange: var(--ds-running);
   --nm-out: var(--ds-elev-1);
-  --nm-out-sm: 4px 4px 8px rgba(15, 23, 42, 0.1), -4px -4px 8px rgba(255, 255, 255, 0.85);
+  --nm-out-sm: 4px 4px 8px rgba(92, 76, 52, 0.1), -4px -4px 8px rgba(255, 255, 255, 0.88);
   --nm-in: var(--ds-inset);
   --glass-bg: var(--ds-surface-raised);
   --glass-line: var(--ds-line);

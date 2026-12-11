@@ -46,6 +46,11 @@ export const PAIRS: Array<[string, string, number, string]> = [
   ["ds-warning", "ds-surface", 4.5, "texto atenção"],
   ["ds-danger", "ds-surface", 4.5, "texto erro"],
   ["ds-focus", "ds-surface", 3, "anel de foco (não texto)"],
+  ["ds-on-mint", "ds-mint", 4.5, "botão primário menta"],
+  ["ds-on-mint", "ds-mint-soft", 4.5, "seleção e chip ativo"],
+  ["ds-accent", "ds-mint-soft", 4.5, "ação em seleção"],
+  ["ds-mint-strong", "ds-surface", 3, "indicador de estado ativo (não texto)"],
+  ["ds-danger", "ds-surface-raised", 4.5, "erro em cartão"],
 ];
 
 export function measure(tokens = readTokens()) {

@@ -24,7 +24,7 @@ const stateTone: Record<string, [string, Tone]> = {
 const opTone: Record<string, [string, Tone]> = { read: ["Leitura", "info"], write: ["Escrita (bloqueada)", "danger"], unknown: ["Desconhecida (bloqueada)", "warning"] };
 const slug = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "integracao";
 
-export function Governance({ onOpenIntegration }: { onOpenIntegration: (id: string, tab: "testar" | "visao") => void }) {
+export function Governance({ onOpenIntegration, intent }: { onOpenIntegration: (id: string, tab: "testar" | "visao") => void; /** Vindo do Mapa/Discovery Board: abre a criação ou o candidato. */ intent?: { connectionId?: string; candidateId?: string } }) {
   const [data, setData] = useState<{ snapshots: Snapshot[]; candidates: Candidate[] }>();
   const [error, setError] = useState<any>();
   const [selected, setSelected] = useState<string>();
@@ -33,13 +33,24 @@ export function Governance({ onOpenIntegration }: { onOpenIntegration: (id: stri
   useEffect(() => {
     load();
   }, []);
+  // Intenção vinda do Mapa ou do Board: aplicada uma vez, quando os dados chegam.
+  const [intentApplied, setIntentApplied] = useState(false);
+  useEffect(() => {
+    if (!data || intentApplied || !intent) return;
+    setIntentApplied(true);
+    if (intent.candidateId && data.candidates.some((c) => c.id === intent.candidateId)) setSelected(intent.candidateId);
+    else if (intent.connectionId) {
+      const snap = data.snapshots.find((s) => s.connectionId === intent.connectionId);
+      if (snap) setCreating(snap);
+    }
+  }, [data, intent, intentApplied]);
   const replace = (c: Candidate) => setData((d) => d && { ...d, candidates: d.candidates.some((x) => x.id === c.id) ? d.candidates.map((x) => (x.id === c.id ? c : x)) : [...d.candidates, c] });
   const current = data?.candidates.find((c) => c.id === selected);
 
   return (
     <div className="ds-stack">
       <PageHeader
-        area="Engenharia"
+        area="Governança"
         title="Homologação de capacidades"
         description="Escolha tools descobertas, registre testes e a sua avaliação, e exporte um pacote candidato portável. O pacote vai para o repositório do MCP FinOps por revisão humana; ele não é aprovação corporativa e não ativa nada."
       />

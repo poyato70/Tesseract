@@ -12,7 +12,8 @@ import { nextActions } from "../../src/web/shell/NextActions.js";
 import { migrateLegacyPalette, LEGACY_PALETTE_KEY } from "../../src/web/shell/palette.js";
 import { shouldShowOpening } from "../../src/web/ds/Opening.js";
 import { classifyError } from "../../src/web/ds/index.js";
-import { formatPath, parsePath, pages } from "../../src/web/shell/routes.js";
+import { areas, formatPath, parsePath, pages } from "../../src/web/shell/routes.js";
+import { menu } from "../../src/web/shell/Sidebar.js";
 
 const mem = (init: Record<string, string> = {}) => {
   const m = new Map(Object.entries(init));
@@ -23,9 +24,10 @@ describe("UX-13 design tokens", () => {
   it("tokens.json versionado é exatamente o gerado de tokens.css (sem divergência)", () => {
     expect(readFileSync(JSON_FILE, "utf8")).toBe(render());
   });
-  it("superfície única #ECECEC e nenhum token órfão de grupo", () => {
+  it("superfície única marfim #F3F0EA (ADR-007) e nenhum token órfão de grupo", () => {
     const t = cssTokens();
-    expect(t["ds-surface"]).toBe("#ececec");
+    expect(t["ds-surface"]).toBe("#f3f0ea");
+    expect(t["ds-mint"]).toBe("#bfead4");
     const doc = buildTokens(t);
     const count = Object.values(doc).filter((g) => typeof g === "object").reduce((n, g: any) => n + Object.keys(g).length, 0);
     expect(count).toBe(Object.keys(t).length);
@@ -52,12 +54,24 @@ describe("UX-17 command palette", () => {
   });
 });
 
-describe("UX-08 rotas por intenção", () => {
-  it("cada página tem área e caminho canônico que volta para ela", () => {
+describe("UX-08 / missão 24 rotas por intenção", () => {
+  it("cada página tem área Visual First e caminho canônico que volta para ela", () => {
     for (const [id, p] of Object.entries(pages)) {
-      expect(["Workspace", "Engenharia", "Investigação", "Conhecimento", "Configurações"]).toContain(p.section);
+      expect(areas).toContain(p.section);
       expect(parsePath(p.path).page, p.path).toBe(id);
     }
+  });
+  it("os caminhos da 2.2 continuam canônicos (só o agrupamento mudou)", () => {
+    for (const path of ["/", "/workspace/capacidades", "/engenharia/integracoes", "/engenharia/catalogo", "/engenharia/homologacao", "/engenharia/laboratorio-apis", "/engenharia/agentes", "/engenharia/avaliacao-agentes", "/investigacao/explorer", "/investigacao/alocacao", "/investigacao/custos", "/investigacao/investigacoes", "/conhecimento/artefatos", "/configuracoes/credenciais", "/configuracoes/diagnostico", "/configuracoes/observabilidade", "/configuracoes/ia", "/configuracoes/design-system"])
+      expect(formatPath(parsePath(path))).toBe(path);
+    expect(parsePath("/discovery").page).toBe("discovery-board");
+    expect(parsePath("/workspace/centro-operacional").page).toBe("overview");
+  });
+  it("todo item do menu aponta para uma página existente e toda página navegável está no menu", () => {
+    const inMenu = new Set(menu.flatMap((g) => (g.items || []).map((i) => i.id)));
+    for (const id of inMenu) expect(pages[id], id).toBeDefined();
+    for (const id of Object.keys(pages)) if (!["integration-new", "help"].includes(id)) expect(inMenu.has(id), id).toBe(true);
+    expect(menu.map((g) => g.label)).toEqual(areas);
   });
   it("aliases antigos resolvem para as páginas novas", () => {
     expect(parsePath("/finops/custos").page).toBe("costs");
