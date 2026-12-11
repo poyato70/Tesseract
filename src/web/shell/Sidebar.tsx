@@ -5,8 +5,15 @@
  */
 import { useEffect, useRef, useState } from "react";
 import {
-  Activity,
   ArrowRight,
+  BarChart3,
+  BookOpen,
+  FlaskConical,
+  Layers,
+  LayoutGrid,
+  Network,
+  Settings,
+  ShieldCheck,
 
   Box,
   ChevronDown,
@@ -26,40 +33,27 @@ import { APP_VERSION } from "../../shared/version.js";
 type Item = { id: string; label: string };
 type Group = { id: string; label: string; Icon: typeof LayoutDashboard; items?: Item[]; first?: string };
 
-/** Navegação por intenção (UX-08): cinco áreas, cada uma com suas tarefas. */
+/**
+ * Navegação Visual First (missão 24): as oito áreas do documento estratégico (§9)
+ * mais Configurações. O Mapa é a entrada principal; o menu continua sendo o
+ * acesso previsível a todas as páginas da 2.2 (nenhuma foi removida).
+ */
 export const menu: Group[] = [
-  {
-    id: "g-workspace",
-    label: "Workspace",
-    Icon: LayoutDashboard,
-    first: "home",
-    items: [
-      { id: "home", label: "Visão geral" },
-      { id: "capabilities", label: "O que posso fazer" },
-    ],
-  },
-  {
-    id: "g-engineering",
-    label: "Engenharia",
-    Icon: Plug,
-    first: "integrations",
-    items: [
-      { id: "integrations", label: "Integrações" },
+  { id: "g-map", label: "Mapa", Icon: Network, first: "home", items: [
+      { id: "home", label: "Mapa do ecossistema" },
+      { id: "overview", label: "Centro operacional" },
+    ] },
+  { id: "g-discovery", label: "Discovery Board", Icon: LayoutGrid, first: "discovery-board", items: [
+      { id: "discovery-board", label: "Oportunidades e decisões" },
+      { id: "investigations", label: "Investigações" },
+    ] },
+  { id: "g-connections", label: "Conexões & Inspector", Icon: Plug, first: "integrations", items: [
+      { id: "integrations", label: "Integrações e MCPs" },
       { id: "catalog", label: "Adicionar integração" },
-      { id: "governance", label: "Homologação" },
-      { id: "api-lab", label: "Laboratório de APIs" },
-      { id: "agents", label: "Agentes" },
-      { id: "agent-lab", label: "Avaliação de agentes" },
-    ],
-  },
-  {
-    id: "g-investigation",
-    label: "Investigação",
-    Icon: WalletCards,
-    first: "explorer",
-    items: [
-      { id: "explorer", label: "FinOps Explorer" },
-      { id: "allocation", label: "Alocação de custos" },
+      { id: "accesses", label: "Credenciais" },
+    ] },
+  { id: "g-explorer", label: "FinOps Explorer", Icon: BarChart3, first: "explorer", items: [
+      { id: "explorer", label: "Explorer" },
       { id: "costs", label: "Custos" },
       { id: "forecast", label: "Previsão" },
       { id: "budgets", label: "Orçamentos" },
@@ -69,37 +63,34 @@ export const menu: Group[] = [
       { id: "hubs", label: "FinOps Hub" },
       { id: "tag-costs", label: "Custos por tag" },
       { id: "finops-correlation", label: "Correlação MCP" },
-      { id: "investigations", label: "Investigações" },
-    ],
-  },
-  {
-    id: "g-knowledge",
-    label: "Conhecimento",
-    Icon: Box,
-    first: "knowledge",
-    items: [
+    ] },
+  { id: "g-experiments", label: "Experimentos", Icon: FlaskConical, first: "api-lab", items: [
+      { id: "api-lab", label: "Laboratório de APIs" },
+      { id: "agent-lab", label: "Avaliação de agentes" },
+    ] },
+  { id: "g-capabilities", label: "Capabilities", Icon: Layers, first: "capabilities", items: [
+      { id: "capabilities", label: "Catálogo e composição" },
+      { id: "allocation", label: "Cost Allocation Advisor" },
+      { id: "agents", label: "Agentes" },
+    ] },
+  { id: "g-governance", label: "Governança", Icon: ShieldCheck, first: "governance", items: [
+      { id: "governance", label: "Homologação e revogação" },
+      { id: "diagnostics", label: "Atividade e auditoria" },
+      { id: "new_features_ux", label: "Observabilidade" },
+    ] },
+  { id: "g-knowledge", label: "Conhecimento", Icon: BookOpen, first: "knowledge", items: [
       { id: "knowledge", label: "Artefatos e skills" },
       { id: "chat", label: "Assistente (opcional)" },
       { id: "help", label: "Guia" },
-    ],
-  },
-  {
-    id: "g-settings",
-    label: "Configurações",
-    Icon: Activity,
-    first: "accesses",
-    items: [
-      { id: "accesses", label: "Credenciais" },
-      { id: "diagnostics", label: "Diagnóstico" },
-      { id: "new_features_ux", label: "Observabilidade" },
+    ] },
+  { id: "g-settings", label: "Configurações", Icon: Settings, first: "ai-settings", items: [
       { id: "ai-settings", label: "Assistência de IA" },
       { id: "design-system", label: "Design system" },
-    ],
-  },
+    ] },
 ];
 
 export function groupOf(page: string) {
-  if (page === "integration" || page === "integration-new") return "g-engineering";
+  if (page === "integration" || page === "integration-new") return "g-connections";
   return menu.find((g) => g.items?.some((i) => i.id === page))?.id;
 }
 

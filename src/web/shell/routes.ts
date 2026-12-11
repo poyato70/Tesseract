@@ -1,8 +1,10 @@
 /**
- * Mapa único de rotas do Tesseract (evolução 2.2, UX-08).
+ * Mapa único de rotas do Tesseract (missão 24 — Visual First; base UX-08 da 2.2).
  *
- * A navegação é organizada por intenção, em cinco áreas: Workspace, Engenharia,
- * Investigação, Conhecimento e Configurações. Cada página tem um id estável
+ * A navegação segue as jornadas do documento estratégico (§9): Mapa, Discovery
+ * Board, Conexões & Inspector, FinOps Explorer, Experimentos, Capabilities,
+ * Governança e Conhecimento, mais Configurações. Só o agrupamento mudou: todos os
+ * caminhos da 2.2 permanecem canônicos. Cada página tem um id estável
  * (usado pelas páginas legadas via onNavigate) e um caminho canônico. Caminhos
  * antigos (missões 21 e 22) continuam válidos como aliases e são reescritos
  * para o canônico — veja `legacyPaths` e docs/specs/mapa-de-rotas.md.
@@ -13,40 +15,58 @@ export type Route =
   | { page: "integration"; connectionId: string; tab: IntegrationTab }
   | { page: string; connectionId?: undefined; tab?: undefined };
 
-export type Area = "Workspace" | "Engenharia" | "Investigação" | "Conhecimento" | "Configurações";
+export type Area =
+  | "Mapa"
+  | "Discovery Board"
+  | "Conexões & Inspector"
+  | "FinOps Explorer"
+  | "Experimentos"
+  | "Capabilities"
+  | "Governança"
+  | "Conhecimento"
+  | "Configurações";
+
+/** Ordem de exibição das áreas (sidebar, testes e documentação). */
+export const areas: Area[] = ["Mapa", "Discovery Board", "Conexões & Inspector", "FinOps Explorer", "Experimentos", "Capabilities", "Governança", "Conhecimento", "Configurações"];
 
 export const pages: Record<string, { path: string; title: string; section: Area; keywords?: string }> = {
-  home: { path: "/", title: "Visão geral", section: "Workspace", keywords: "inicio painel recentes proximas acoes" },
-  capabilities: { path: "/workspace/capacidades", title: "Catálogo de capacidades", section: "Workspace", keywords: "o que posso fazer acoes tools" },
+  home: { path: "/", title: "Mapa do ecossistema", section: "Mapa", keywords: "inicio flowchart grafo relacoes mapa proximas acoes" },
+  overview: { path: "/workspace/centro-operacional", title: "Centro operacional", section: "Mapa", keywords: "visao geral painel topologia recentes" },
 
-  integrations: { path: "/engenharia/integracoes", title: "Integrações", section: "Engenharia", keywords: "mcp conexoes servidores" },
-  catalog: { path: "/engenharia/catalogo", title: "Catálogo de conectores", section: "Engenharia", keywords: "adicionar registry manifesto" },
-  "integration-new": { path: "/engenharia/integracoes/nova", title: "Nova integração", section: "Engenharia" },
-  governance: { path: "/engenharia/homologacao", title: "Homologação de capacidades", section: "Engenharia", keywords: "candidato pacote exportar evidencia governanca" },
-  "api-lab": { path: "/engenharia/laboratorio-apis", title: "Laboratório de APIs", section: "Engenharia", keywords: "arm rest testar" },
-  agents: { path: "/engenharia/agentes", title: "Agentes", section: "Engenharia", keywords: "consumidores" },
-  "agent-lab": { path: "/engenharia/avaliacao-agentes", title: "Avaliação de agentes", section: "Engenharia" },
+  "discovery-board": { path: "/discovery", title: "Discovery Board", section: "Discovery Board", keywords: "oportunidades hipotese evidencia experimento decisao" },
+  investigations: { path: "/investigacao/investigacoes", title: "Investigações", section: "Discovery Board", keywords: "incidente evidencia hipotese" },
 
-  explorer: { path: "/investigacao/explorer", title: "FinOps Explorer", section: "Investigação", keywords: "arvore subscription resource group recurso orcamento incidente" },
-  allocation: { path: "/investigacao/alocacao", title: "Alocação de custos", section: "Investigação", keywords: "rateio centro de custo simulacao" },
-  costs: { path: "/investigacao/custos", title: "Custos", section: "Investigação", keywords: "gasto consumo" },
-  "tag-costs": { path: "/investigacao/custos-por-tag", title: "Custos por tag", section: "Investigação" },
-  forecast: { path: "/investigacao/previsao", title: "Previsão", section: "Investigação", keywords: "forecast" },
-  budgets: { path: "/investigacao/orcamentos", title: "Orçamentos", section: "Investigação", keywords: "budgets" },
-  benefits: { path: "/investigacao/compromissos", title: "Compromissos e benefícios", section: "Investigação", keywords: "reservas savings plan" },
-  multicloud: { path: "/investigacao/multicloud", title: "Multicloud", section: "Investigação", keywords: "aws gcp" },
-  "copilot-seats": { path: "/investigacao/licencas", title: "Licenças", section: "Investigação", keywords: "copilot assentos" },
-  hubs: { path: "/investigacao/finops-hub", title: "FinOps Hub", section: "Investigação", keywords: "kql focus" },
-  "finops-correlation": { path: "/investigacao/correlacao", title: "Correlação MCP", section: "Investigação" },
-  investigations: { path: "/investigacao/investigacoes", title: "Investigações", section: "Investigação", keywords: "incidente evidencia hipotese" },
+  integrations: { path: "/engenharia/integracoes", title: "Integrações", section: "Conexões & Inspector", keywords: "mcp conexoes servidores inspector" },
+  catalog: { path: "/engenharia/catalogo", title: "Catálogo de conectores", section: "Conexões & Inspector", keywords: "adicionar registry manifesto" },
+  "integration-new": { path: "/engenharia/integracoes/nova", title: "Nova integração", section: "Conexões & Inspector" },
+  accesses: { path: "/configuracoes/credenciais", title: "Credenciais", section: "Conexões & Inspector", keywords: "identidade login entra permissoes" },
+
+  explorer: { path: "/investigacao/explorer", title: "FinOps Explorer", section: "FinOps Explorer", keywords: "arvore subscription resource group recurso orcamento incidente" },
+  costs: { path: "/investigacao/custos", title: "Custos", section: "FinOps Explorer", keywords: "gasto consumo" },
+  "tag-costs": { path: "/investigacao/custos-por-tag", title: "Custos por tag", section: "FinOps Explorer" },
+  forecast: { path: "/investigacao/previsao", title: "Previsão", section: "FinOps Explorer", keywords: "forecast" },
+  budgets: { path: "/investigacao/orcamentos", title: "Orçamentos", section: "FinOps Explorer", keywords: "budgets" },
+  benefits: { path: "/investigacao/compromissos", title: "Compromissos e benefícios", section: "FinOps Explorer", keywords: "reservas savings plan" },
+  multicloud: { path: "/investigacao/multicloud", title: "Multicloud", section: "FinOps Explorer", keywords: "aws gcp" },
+  "copilot-seats": { path: "/investigacao/licencas", title: "Licenças", section: "FinOps Explorer", keywords: "copilot assentos" },
+  hubs: { path: "/investigacao/finops-hub", title: "FinOps Hub", section: "FinOps Explorer", keywords: "kql focus" },
+  "finops-correlation": { path: "/investigacao/correlacao", title: "Correlação MCP", section: "FinOps Explorer" },
+
+  "api-lab": { path: "/engenharia/laboratorio-apis", title: "Laboratório de APIs", section: "Experimentos", keywords: "arm rest testar experimento" },
+  "agent-lab": { path: "/engenharia/avaliacao-agentes", title: "Avaliação de agentes", section: "Experimentos", keywords: "experimento modelo" },
+
+  capabilities: { path: "/workspace/capacidades", title: "Catálogo de capacidades", section: "Capabilities", keywords: "o que posso fazer acoes tools composicao" },
+  allocation: { path: "/investigacao/alocacao", title: "Cost Allocation Advisor", section: "Capabilities", keywords: "alocacao rateio centro de custo simulacao" },
+  agents: { path: "/engenharia/agentes", title: "Agentes", section: "Capabilities", keywords: "consumidores composicao" },
+
+  governance: { path: "/engenharia/homologacao", title: "Homologação de capacidades", section: "Governança", keywords: "candidato pacote exportar evidencia governanca allowlist revogacao" },
+  diagnostics: { path: "/configuracoes/diagnostico", title: "Diagnóstico e atividade", section: "Governança", keywords: "logs eventos auditoria" },
+  new_features_ux: { path: "/configuracoes/observabilidade", title: "Observabilidade", section: "Governança" },
 
   knowledge: { path: "/conhecimento/artefatos", title: "Artefatos e skills", section: "Conhecimento", keywords: "specs adrs repositorios" },
   chat: { path: "/conhecimento/assistente", title: "Assistente (opcional)", section: "Conhecimento", keywords: "chat ia copilot tess" },
   help: { path: "/conhecimento/guia", title: "Guia e referências", section: "Conhecimento" },
 
-  accesses: { path: "/configuracoes/credenciais", title: "Credenciais", section: "Configurações", keywords: "identidade login entra" },
-  diagnostics: { path: "/configuracoes/diagnostico", title: "Diagnóstico e atividade", section: "Configurações", keywords: "logs eventos" },
-  new_features_ux: { path: "/configuracoes/observabilidade", title: "Observabilidade", section: "Configurações" },
   "ai-settings": { path: "/configuracoes/ia", title: "Assistência de IA", section: "Configurações", keywords: "provedor inferencia" },
   "design-system": { path: "/configuracoes/design-system", title: "Design system", section: "Configurações", keywords: "tokens componentes" },
 };
@@ -83,6 +103,8 @@ export const legacyPaths: Record<string, string> = {
   "/operacao/observabilidade": "new_features_ux",
   "/ajuda": "help",
   "/new_features_ux": "new_features_ux",
+  "/mapa": "home",
+  "/discovery-board": "discovery-board",
 };
 
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
@@ -125,6 +147,6 @@ export function routeTitle(route: Route) {
 }
 
 export function routeSection(route: Route): Area {
-  if (route.page === "integration") return "Engenharia";
+  if (route.page === "integration") return "Conexões & Inspector";
   return pages[normalizePage(route.page)].section;
 }

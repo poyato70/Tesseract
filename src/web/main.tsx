@@ -10,6 +10,7 @@ import "./styles-rebuild.css";
 import "./styles-v2.css";
 import "./design/tokens.css";
 import "./design/components.css";
+import "./design/visual-first.css";
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     {window.location.pathname === "/auth/complete" ? (

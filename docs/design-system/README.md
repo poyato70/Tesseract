@@ -1,6 +1,6 @@
 # Design system Tesseract
 
-Identidade única neumórfica clara (ADR-004). Catálogo vivo de variantes: **Configurações → Design system** (`/configuracoes/design-system`, `src/web/pages/DesignSystem.tsx`).
+Identidade única neumórfica clara (ADR-004), com a paleta Visual First do ADR-007 (marfim, menta como ação/seleção, vermelho só semântico). Componentes e regras da missão 24: `docs/ux-refactor/design-system-e-componentes.md`. Catálogo vivo de variantes: **Configurações → Design system** (`/configuracoes/design-system`, `src/web/pages/DesignSystem.tsx`).
 
 | Artefato | Papel |
 |---|---|
@@ -14,9 +14,9 @@ Nenhum arquivo Figma foi criado. Storybook não foi adotado: o catálogo em cód
 
 ## Princípios
 
-1. **Superfície contínua.** Um só fundo `#ECECEC`; hierarquia por elevação (raised/inset).
+1. **Superfície contínua.** Um só fundo marfim `#F3F0EA` (ADR-007); hierarquia por elevação (raised/inset).
 2. **Profundidade nunca é o único sinal.** Todo estado tem texto e, quando cabe, ícone ou borda. Modo de alto contraste do sistema (`forced-colors`) ainda não tem regras dedicadas: dívida registrada.
-3. **60/30/10.** Superfícies neutras / texto escuro / azul funcional. Cores semânticas só para estado.
+3. **60/30/10.** Superfícies marfim / texto escuro / menta funcional (`mint`, `on-mint`, `accent`). Vermelho e demais cores semânticas só para estado.
 4. **Sem glow.** Prioridade é posição, tamanho e texto, não brilho.
 5. **Densidade utilizável.** Tabelas não herdam raios e paddings grandes da referência estética.
 
@@ -24,9 +24,9 @@ Nenhum arquivo Figma foi criado. Storybook não foi adotado: o catálogo em cód
 
 | Grupo | Tokens | Notas |
 |---|---|---|
-| Superfície | `surface #ececec`, `surface-raised #efefef`, `surface-sunken #e3e4e6`, `surface-overlay`, `line`, `line-strong` | `sunken` para campos (inset) |
-| Texto | `text #1b2230`, `text-secondary #4a5161`, `text-tertiary #5c6370`, `text-on-accent #fff` | |
-| Ação | `accent #1d4ed8`, `accent-hover`, `accent-soft`, `focus #2563eb` | Único azul funcional |
+| Superfície | `surface #f3f0ea`, `surface-raised #f8f6f1`, `surface-sunken #e9e5dd`, `surface-overlay #fbfaf7`, `line`, `line-strong` | `sunken` para campos (inset) |
+| Texto | `text #1d2420`, `text-secondary #47504b`, `text-tertiary #565f5a`, `text-on-accent #fff` | |
+| Ação | `mint #bfead4` + `on-mint #0b3324` (primário), `mint-soft` (seleção), `mint-strong #278f63` (indicador), `accent #0b6b47` (links), `focus #0a7d52` | Menta funcional (ADR-007) |
 | Semântica | `success`, `warning`, `danger`, `running`, `info`, `synthetic` (+ `-soft`) | `synthetic` (roxo) marca dados de demonstração |
 | Elevação | `elev-0..3`, `inset` | Duas sombras (escura + clara) |
 | Forma | `radius-sm 12`, `md 20`, `lg 28`, `pill`; `border-width 1` | |
@@ -37,7 +37,7 @@ Nenhum arquivo Figma foi criado. Storybook não foi adotado: o catálogo em cód
 
 ## Contraste medido (WCAG 2.2)
 
-`npm run ds:contrast` — 19 de 19 pares atendem: texto normal ≥ 4,5:1, foco/elementos gráficos ≥ 3:1. Menores margens: foco 4,38:1 (mínimo 3), texto terciário 5,12:1, erro sobre fundo de erro 5,13:1. O selo "em execução" foi escurecido para `#9a3f06` (era 4,44:1, agora 5,56:1) após o axe apontar a falha.
+`npm run ds:contrast` — 24 de 24 pares atendem (missão 24; tabela em `docs/ux-refactor/design-system-e-componentes.md`). Histórico 2.2: 19 de 19 pares atendiam: texto normal ≥ 4,5:1, foco/elementos gráficos ≥ 3:1. Menores margens: foco 4,38:1 (mínimo 3), texto terciário 5,12:1, erro sobre fundo de erro 5,13:1. O selo "em execução" foi escurecido para `#9a3f06` (era 4,44:1, agora 5,56:1) após o axe apontar a falha.
 
 ## Layout
 

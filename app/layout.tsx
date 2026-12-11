@@ -7,6 +7,7 @@ import "../src/web/styles-rebuild.css";
 import "../src/web/styles-v2.css";
 import "../src/web/design/tokens.css";
 import "../src/web/design/components.css";
+import "../src/web/design/visual-first.css";
 export const metadata = {
   title: "TESSERACT · Financial Intelligence",
   description: "Centro de inteligência financeira e IA",

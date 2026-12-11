@@ -14,7 +14,7 @@ const CSS = join(root, "src/web/design/tokens.css");
 export const JSON_FILE = join(root, "docs/design-system/tokens.json");
 
 const groups: Array<[RegExp, string, string]> = [
-  [/^ds-(surface|line|text$|text-secondary|text-tertiary|text-on-accent|accent|focus|success|warning|danger|running|info|synthetic)/, "color", "color"],
+  [/^ds-(surface|line|text$|text-secondary|text-tertiary|text-on-accent|accent|focus|mint|on-mint|success|warning|danger|running|info|synthetic)/, "color", "color"],
   [/^ds-(elev|inset)/, "elevation", "shadow"],
   [/^ds-(radius|border-width)/, "shape", "dimension"],
   [/^ds-space/, "space", "dimension"],
@@ -35,7 +35,7 @@ export function cssTokens(css = readFileSync(CSS, "utf8")): Record<string, strin
 
 export function buildTokens(tokens = cssTokens()) {
   const doc: Record<string, any> = {
-    $description: "Tesseract — identidade única clara neumórfica (ADR-004). Gerado de src/web/design/tokens.css por scripts/ds-tokens.ts; não edite à mão.",
+    $description: "Tesseract — identidade única clara neumórfica (ADR-004; paleta Visual First ADR-007). Gerado de src/web/design/tokens.css por scripts/ds-tokens.ts; não edite à mão.",
   };
   for (const [name, value] of Object.entries(tokens)) {
     const g = groups.find(([re]) => re.test(name));

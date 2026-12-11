@@ -155,7 +155,7 @@ export function Explorer({ authenticated, onLogin }: { authenticated: boolean; o
   return (
     <div className="ds-stack">
       <PageHeader
-        area="Investigação"
+        area="FinOps Explorer"
         title="FinOps Explorer"
         description="Navegue pela infraestrutura e veja, no mesmo lugar, orçamento, realizado, governança e eventos de cada escopo. Cada dado mostra a origem; ausência de dado não é zero."
         actions={

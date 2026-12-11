@@ -15,14 +15,14 @@ const govMcp = process.env.TESSERACT_E2E_GOV_MCP || "http://127.0.0.1:4530/mcp";
 
 test.describe.configure({ mode: "serial" });
 
-test("1 · navegação por intenção: aliases antigos, cinco áreas e sem overflow horizontal", async ({ page }) => {
+test("1 · navegação por intenção: aliases antigos, áreas Visual First e sem overflow horizontal", async ({ page }) => {
   await page.goto(base + "/finops/custos");
   await expect(page).toHaveURL(/\/investigacao\/custos$/);
   await page.goto(base + "/integracoes/catalogo");
   await expect(page).toHaveURL(/\/engenharia\/catalogo$/);
-  for (const area of ["Workspace", "Engenharia", "Investigação", "Conhecimento", "Configurações"])
+  for (const area of ["Mapa", "Discovery Board", "Conexões & Inspector", "FinOps Explorer", "Experimentos", "Capabilities", "Governança", "Conhecimento", "Configurações"])
     await expect(page.getByRole("button", { name: area, exact: true }).first()).toBeVisible();
-  for (const path of ["/", "/workspace/capacidades", "/investigacao/explorer", "/investigacao/alocacao", "/engenharia/homologacao", "/configuracoes/design-system"]) {
+  for (const path of ["/", "/discovery", "/workspace/centro-operacional", "/workspace/capacidades", "/investigacao/explorer", "/investigacao/alocacao", "/engenharia/homologacao", "/configuracoes/design-system"]) {
     await page.goto(base + path);
     await page.waitForTimeout(400);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -165,12 +165,12 @@ test("7 · migração de tema: preferência Índigo/Grafite antiga é removida",
   await expect(page.locator("html")).not.toHaveAttribute("data-palette", /.+/);
   await expect(page.locator(".tb-palette")).toHaveCount(0);
   const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  expect(bg).toBe("rgb(236, 236, 236)");
+  expect(bg).toBe("rgb(243, 240, 234)"); // marfim (ADR-007)
 });
 
 test("8 · acessibilidade (axe, WCAG 2.2 AA): sem violações críticas ou sérias nas páginas novas", async ({ page }) => {
   const results: Record<string, string[]> = {};
-  for (const path of ["/", "/workspace/capacidades", "/investigacao/explorer", "/investigacao/alocacao", "/engenharia/homologacao", "/configuracoes/ia", "/configuracoes/design-system"]) {
+  for (const path of ["/", "/discovery", "/workspace/centro-operacional", "/workspace/capacidades", "/investigacao/explorer", "/investigacao/alocacao", "/engenharia/homologacao", "/configuracoes/ia", "/configuracoes/design-system"]) {
     await page.goto(base + path);
     await page.waitForTimeout(2200); // abertura já foi vista nesta sessão; aguarda dados
     const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
