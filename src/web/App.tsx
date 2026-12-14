@@ -48,6 +48,7 @@ import { Governance } from "./pages/Governance.js";
 import { AiSettings } from "./pages/AiSettings.js";
 import { DesignSystem } from "./pages/DesignSystem.js";
 import { Opening } from "./ds/Opening.js";
+import { About } from "./pages/About.js";
 import { applyTheme, readThemePreference, watchSystemTheme } from "./lib/theme.js";
 import { LoadingBlock } from "./ds/index.js";
 import { MapPage, type GovIntent } from "./visual/MapPage.js";
@@ -917,6 +918,11 @@ export function App() {
           {page === "new_features_ux" && (
             <section className="lx-panel">
               <GlobalObservability />
+            </section>
+          )}
+          {page === "about" && (
+            <section className="lx-panel">
+              <About onEasterEgg={() => setOpeningOpen(true)} />
             </section>
           )}
           {page === "help" && (

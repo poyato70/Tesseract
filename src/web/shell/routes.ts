@@ -68,6 +68,7 @@ export const pages: Record<string, { path: string; title: string; section: Area;
   help: { path: "/conhecimento/guia", title: "Guia e referências", section: "Conhecimento" },
 
   "ai-settings": { path: "/configuracoes/ia", title: "Assistência de IA", section: "Configurações", keywords: "provedor inferencia" },
+  about: { path: "/configuracoes/sobre", title: "Sobre o Tesseract", section: "Configurações", keywords: "about versao build licencas node ambiente" },
   "design-system": { path: "/configuracoes/design-system", title: "Design system", section: "Configurações", keywords: "tokens componentes" },
 };
 

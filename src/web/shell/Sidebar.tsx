@@ -86,6 +86,7 @@ export const menu: Group[] = [
   { id: "g-settings", label: "Configurações", Icon: Settings, first: "ai-settings", items: [
       { id: "ai-settings", label: "Assistência de IA" },
       { id: "design-system", label: "Design system" },
+      { id: "about", label: "Sobre o Tesseract" },
     ] },
 ];
 

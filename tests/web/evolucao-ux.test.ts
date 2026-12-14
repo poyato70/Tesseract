@@ -101,10 +101,10 @@ describe("UX-13 migração de paleta e abertura", () => {
     expect(doc.documentElement.dataset.palette).toBeUndefined();
     expect(migrateLegacyPalette(doc, store)).toBe(false);
   });
-  it("abertura aparece uma vez por sessão e nunca com movimento reduzido", () => {
+  it("abertura aparece uma vez por sessão, também com movimento reduzido", () => {
     const s = mem();
-    expect(shouldShowOpening(s, true)).toBe(false);
-    expect(shouldShowOpening(s, false)).toBe(true);
+    // Movimento reduzido não suprime mais a abertura: vira variante estática (SPEC-UX §10).
+    expect(shouldShowOpening(s, true)).toBe(true);
     expect(shouldShowOpening(s, false)).toBe(false);
   });
 });

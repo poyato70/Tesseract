@@ -10,6 +10,7 @@ import Fastify from "fastify";
 import cookie from "@fastify/cookie";
 import { z } from "zod";
 import { APP_VERSION } from "../shared/version.js";
+import { aboutInfo } from "./diagnostics/about.js";
 import { timingSafeEqual } from "node:crypto";
 import { readConfig, type Config } from "./config.js";
 import { SessionStore, type Session } from "./auth/session-store.js";
@@ -309,6 +310,8 @@ export async function buildApp(deps: AppDeps = {}) {
     return { ok: true };
   });
   app.get("/api/health", async () => ({ ok: true, app: "Tesseract 2.0", version: APP_VERSION }));
+  // About: somente leitura, sem segredos (SPEC-UX §9).
+  app.get("/api/about", async () => aboutInfo());
   app.get("/api/bootstrap", async (req, reply) => {
     let s = store.get(req.cookies.sid);
     if (!s) {

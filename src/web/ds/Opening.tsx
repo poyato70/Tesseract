@@ -2,9 +2,10 @@
  * Abertura: construção rápida de um hipercubo (quadrado → cubo → tesseract) em
  * SVG/CSS puro, ~1,7 s, uma vez por sessão do navegador. Não atrasa a aplicação:
  * a interface carrega por baixo e a camada não recebe cliques. Movimento reduzido:
- * não aparece.
+ * variante estática (sem animação, ~0,6 s) em vez de suprimir (SPEC-UX §10).
  */
 import { useEffect, useState } from "react";
+import { APP_VERSION } from "../../shared/version.js";
 
 const S = 120; // cubo externo
 const s = 56; // cubo interno
@@ -28,8 +29,7 @@ const lines: Line[] = [
   ...outer.map((p, i) => ({ a: p, b: inner[i], delay: 1000 + i * 30, w: true })),
 ];
 
-export function shouldShowOpening(storage: Pick<Storage, "getItem" | "setItem"> | undefined, reduced: boolean) {
-  if (reduced) return false;
+export function shouldShowOpening(storage: Pick<Storage, "getItem" | "setItem"> | undefined, _reduced?: boolean) {
   try {
     if (storage?.getItem("tesseract-opening") === "1") return false;
     storage?.setItem("tesseract-opening", "1");
@@ -40,6 +40,7 @@ export function shouldShowOpening(storage: Pick<Storage, "getItem" | "setItem"> 
 }
 
 export function Opening() {
+  const [reduced] = useState(() => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
   const [show, setShow] = useState(() => {
     if (typeof window === "undefined") return false;
     let store: Storage | undefined;
@@ -52,7 +53,7 @@ export function Opening() {
   });
   useEffect(() => {
     if (!show) return;
-    const t = setTimeout(() => setShow(false), 1800);
+    const t = setTimeout(() => setShow(false), reduced ? 650 : 1800);
     // Qualquer tecla ou clique encerra a abertura: ela nunca bloqueia o trabalho.
     const skip = () => setShow(false);
     window.addEventListener("keydown", skip, { once: true });
@@ -62,10 +63,10 @@ export function Opening() {
       window.removeEventListener("keydown", skip);
       window.removeEventListener("pointerdown", skip);
     };
-  }, [show]);
+  }, [show, reduced]);
   if (!show) return null;
   return (
-    <div className="ds-opening" aria-hidden="true" data-testid="opening">
+    <div className={`ds-opening${reduced ? " is-static" : ""}`} aria-hidden="true" data-testid="opening">
       <div>
         <svg width="320" height="320" viewBox="0 0 320 320">
           {lines.map((l, i) => (
@@ -73,6 +74,7 @@ export function Opening() {
           ))}
         </svg>
         <p>TESSERACT</p>
+        <small className="ds-opening-version">v{APP_VERSION}</small>
       </div>
     </div>
   );
