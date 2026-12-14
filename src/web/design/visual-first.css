@@ -1474,3 +1474,20 @@ label.vf-search,
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 /* Topbar fixa: fundo opaco para o conteúdo não "atravessar" ao rolar (o fundo anterior era inválido e caía em transparente). */
 html .tb { background: color-mix(in srgb, var(--ds-surface-raised, #f8f6f1) 92%, transparent); backdrop-filter: blur(16px) saturate(140%); }
+.vf-map-modes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px; }
+.vf-map-modes .vf-chip.is-on { background: var(--ds-accent-soft, rgba(16,185,129,.18)); border-color: var(--ds-accent, #10b981); font-weight: 600; }
+.vf-mode-note { font-size: var(--ds-text-sm, 13px); color: var(--ds-text-secondary, inherit); }
+.tr { margin-bottom: 24px; }
+.tr-head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
+.tr-head p, .tr-meta, .tr-empty { color: var(--ds-text-secondary, inherit); font-size: var(--ds-text-sm, 13px); }
+.tr-list, .tr-steps { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.tr-item { border: 1px solid var(--ds-line, rgba(127,127,127,.3)); border-radius: 10px; }
+.tr-item.is-fail { border-color: var(--ds-danger, #c0392b); }
+.tr-row { width: 100%; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 12px; background: transparent; border: 0; color: inherit; text-align: left; cursor: pointer; }
+.tr-zones { display: flex; gap: 4px; flex-wrap: wrap; margin-left: auto; }
+.tr-zone { font-size: 11px; padding: 1px 8px; border-radius: 999px; border: 1px solid currentColor; opacity: .9; }
+.tr-zone.is-mcp, .tr-zone.is-ia { color: var(--ds-text-warning, #8a5a00); }
+.tr-zone.is-sintetico { color: var(--ds-text-tertiary, #777); border-style: dashed; }
+.tr-detail { padding: 0 12px 12px; }
+.tr-steps li { display: grid; gap: 2px; padding: 6px 8px; border-left: 2px solid var(--ds-line, rgba(127,127,127,.3)); }
+.tr-steps li.is-fail { border-left-color: var(--ds-danger, #c0392b); }

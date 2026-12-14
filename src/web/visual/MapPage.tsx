@@ -31,7 +31,9 @@ export function MapPage({
   onGovernance,
   onLogin,
   variant = "map",
+  onSelectionChange,
 }: {
+  onSelectionChange?: (sel: { kind: string; label: string; state?: string } | undefined) => void;
   variant?: "home" | "map";
   profiles: IntegrationProfile[];
   accesses: PublicAccessProfile[];
@@ -82,6 +84,7 @@ export function MapPage({
   );
   const node = model.nodes.find((n) => n.id === selected);
   useEffect(() => setNotice(undefined), [selected]);
+  useEffect(() => onSelectionChange?.(node ? { kind: node.kind, label: node.label, state: node.healthLabel } : undefined), [node?.id, node?.healthLabel]);
 
   const integrations = profiles.filter((p) => p.id !== "default");
   const failing = integrations.filter((p) => recentFailures(events, p, now) > 0).length;

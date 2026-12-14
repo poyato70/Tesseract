@@ -380,3 +380,40 @@ export function layout(nodes: MapNode[], opts: { cap?: number; expanded?: Set<nu
   }
   return { pos, hidden, width: 24 * 2 + COLUMNS.length * NODE_W + (COLUMNS.length - 1) * COL_GAP, height: Math.max(height, 320) };
 }
+
+/** Modos do Mapa (SPEC §Explorer). Cada modo só destaca o que os dados observados sustentam. */
+export type MapMode = "estrutura" | "rastreamento" | "impacto" | "finops";
+export const mapModes: { id: MapMode; label: string }[] = [
+  { id: "estrutura", label: "Estrutura" },
+  { id: "rastreamento", label: "Rastreamento" },
+  { id: "impacto", label: "Impacto" },
+  { id: "finops", label: "FinOps Overlay" },
+];
+
+/**
+ * Conjunto de nós em destaque para o modo, ou `undefined` (sem destaque).
+ * `note` explica quando o modo não tem dados para mostrar; nunca inventa.
+ */
+export function modeFocus(mode: MapMode, nodes: MapNode[], edges: MapEdge[], selected?: string): { ids?: Set<string>; note?: string } {
+  if (mode === "rastreamento") {
+    const ids = new Set<string>();
+    for (const e of edges) if (e.live) (ids.add(e.from), ids.add(e.to));
+    for (const n of nodes) if (n.health === "error" || n.health === "attention") ids.add(n.id);
+    return ids.size ? { ids } : { ids, note: "Nenhuma chamada recente nem alerta observado nesta sessão." };
+  }
+  if (mode === "impacto") {
+    if (!selected) return { note: "Selecione uma entidade para ver o que depende dela." };
+    const ids = new Set([selected]);
+    const queue = [selected];
+    while (queue.length) {
+      const cur = queue.shift()!;
+      for (const e of edges) if (e.from === cur && !ids.has(e.to)) (ids.add(e.to), queue.push(e.to));
+    }
+    return { ids, note: ids.size === 1 ? "Nada observado depende desta entidade." : undefined };
+  }
+  if (mode === "finops") {
+    const ids = new Set(nodes.filter((n) => n.facts.some((f) => /custo|cost|orçamento/i.test(f.label))).map((n) => n.id));
+    return ids.size ? { ids } : { ids, note: "Sem dados de custo associados às entidades. O overlay aparece quando houver custo real correlacionado (FinOps Explorer → Correlação MCP)." };
+  }
+  return {};
+}

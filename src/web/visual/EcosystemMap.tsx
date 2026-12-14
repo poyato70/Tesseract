@@ -8,6 +8,7 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from "react";
 import { Bot, Boxes, Braces, Database, KeyRound, Layers, Maximize2, Minus, Plus, Search, Server, Sparkles } from "lucide-react";
 import { COLUMNS, COL_GAP, NODE_W, kindLabel, layout, matches, type EntityKind, type MapEdge, type MapNode } from "./ecosystem-model.js";
+import { mapModes, modeFocus, type MapMode } from "./ecosystem-model.js";
 import { Dot } from "./primitives.js";
 import { EntityGlyph, healthMark, shapeName } from "./EntityGlyph.js";
 
@@ -45,6 +46,7 @@ export function EcosystemMap({
   onViewJson: (n: MapNode) => void;
 }) {
   const [query, setQuery] = useState("");
+  const [mode, setMode] = useState<MapMode>("estrutura");
   const [hiddenKinds, setHiddenKinds] = useState<Set<EntityKind>>(new Set());
   const [expanded, setExpanded] = useState<Set<number>>(new Set());
   const [scale, setScale] = useState(1);
@@ -55,12 +57,14 @@ export function EcosystemMap({
   const visibleNodes = useMemo(() => nodes.filter((n) => !hiddenKinds.has(n.kind)), [nodes, hiddenKinds]);
   const { pos, hidden, width, height } = useMemo(() => layout(visibleNodes, { expanded }), [visibleNodes, expanded]);
   const shownEdges = useMemo(() => edges.filter((e) => pos.has(e.from) && pos.has(e.to)), [edges, pos]);
+  const modeView = useMemo(() => modeFocus(mode, visibleNodes, shownEdges, selected), [mode, visibleNodes, shownEdges, selected]);
   const focusIds = useMemo(() => {
+    if (mode !== "estrutura") return modeView.ids;
     if (!selected) return undefined;
     const s = new Set([selected]);
     for (const e of shownEdges) if (e.from === selected || e.to === selected) s.add(e.from === selected ? e.to : e.from);
     return s;
-  }, [selected, shownEdges]);
+  }, [selected, shownEdges, mode, modeView]);
   const hits = useMemo(() => (query.trim() ? new Set(visibleNodes.filter((n) => matches(n, query)).map((n) => n.id)) : undefined), [visibleNodes, query]);
   const kinds = useMemo(() => [...new Set(nodes.map((n) => n.kind))], [nodes]);
 
@@ -131,6 +135,14 @@ export function EcosystemMap({
 
   return (
     <section className="vf-map" aria-label="Mapa do ecossistema">
+      <div className="vf-map-modes" role="radiogroup" aria-label="Modo do mapa">
+        {mapModes.map((m) => (
+          <button key={m.id} type="button" role="radio" aria-checked={mode === m.id} className={`vf-chip${mode === m.id ? " is-on" : ""}`} onClick={() => setMode(m.id)}>
+            {m.label}
+          </button>
+        ))}
+        {modeView.note && <span className="vf-mode-note" role="status">{modeView.note}</span>}
+      </div>
       <div className="vf-map-toolbar">
         <label className="vf-search">
           <Search size={16} aria-hidden="true" />
