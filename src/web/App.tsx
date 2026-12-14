@@ -1,3 +1,4 @@
+import { TessPanel } from "./shell/TessPanel.js";
 import { CopilotSeats } from "./pages/CopilotSeats.js";
 import { isOperationalFailure } from "./flow/operational.js";
 import { TesseractLoader } from "./flow/TesseractLoader.js";
@@ -16,7 +17,7 @@ import { api, manageRequest, selectDataSource, type Bootstrap } from "./api.js";
 import { Sidebar } from "./shell/Sidebar.js";
 import { Topbar } from "./shell/Topbar.js";
 import { Overview } from "./shell/Overview.js";
-import { formatPath, normalizePage, parsePath, routeSection, routeTitle, type IntegrationTab, type Route } from "./shell/routes.js";
+import { formatPath, normalizePage, parsePath, moduleOfArea, routeSection, routeTitle, type IntegrationTab, type Route } from "./shell/routes.js";
 import { IntegrationsList } from "./integrations/IntegrationsList.js";
 import { IntegrationDetail } from "./integrations/IntegrationDetail.js";
 import { IntegrationForm, draftFor } from "./integrations/IntegrationForm.js";
@@ -80,6 +81,7 @@ export function App() {
   const [recentId, setRecentId] = useState(() => (route.page === "integration" ? route.connectionId : ""));
   const [settingsLoaded, setSettingsLoaded] = useState(false);
   const [diagnosticEvents, setDiagnosticEvents] = useState<DiagnosticEvent[]>([]);
+  const [tessTurns, setTessTurns] = useState<{ q: string; a?: string; error?: string }[]>([]);
   const [activityLoading, setActivityLoading] = useState(false);
   const [accesses, setAccesses] = useState<PublicAccessProfile[]>([]);
   const [mcpProfiles, setMcpProfiles] = useState<IntegrationProfile[]>([]);
@@ -199,7 +201,7 @@ export function App() {
     };
   }, []);
   // Estados vivos: as telas de integração atualizam conexões e diagnóstico a cada 15 s.
-  const livePage = ["home", "overview", "integrations", "integration"].includes(page);
+  const livePage = ["start", "home", "overview", "integrations", "integration"].includes(page);
   useEffect(() => {
     if (!livePage || !settingsLoaded) return;
     const controller = new AbortController();
@@ -433,12 +435,15 @@ export function App() {
   }, [mcpProfiles, settingsLoaded, diagnosticEvents, identityActive]);
 
   const crumbs = [
-    { label: "Home", page: "home" },
-    ...(page === "home"
-      ? [{ label: "Mapa do ecossistema" }]
+    { label: "Home", page: "start" },
+    ...(page === "start"
+      ? []
+      : page === "home"
+      ? [{ label: "Explorar" }, { label: "Mapa do ecossistema" }]
       : [
           // Área e página com o mesmo nome (ex.: Discovery Board) aparecem uma vez só.
-          ...(routeSection(route) === routeTitle(route) ? [] : [{ label: routeSection(route), page: route.page === "integration" ? "integrations" : undefined }]),
+          { label: moduleOfArea[routeSection(route)] },
+          ...(routeSection(route) === routeTitle(route) || (routeSection(route) as string) === moduleOfArea[routeSection(route)] ? [] : [{ label: routeSection(route), page: route.page === "integration" ? "integrations" : undefined }]),
           { label: route.page === "integration" ? integration?.name || "Integração" : routeTitle(route) },
         ]),
   ];
@@ -475,7 +480,7 @@ export function App() {
         />
 
         <div className="lx-content">
-          {route.page !== "integration" && page !== "home" && !OWN_HEADER.has(page) && (
+          {route.page !== "integration" && page !== "home" && page !== "start" && !OWN_HEADER.has(page) && (
             <div className="lx-page-head">
               <span className="ov-eyebrow">{routeSection(route).toUpperCase()}</span>
               <h1>{routeTitle(route)}</h1>
@@ -609,8 +614,9 @@ export function App() {
             />
           )}
 
-          {page === "home" && (
+          {(page === "home" || page === "start") && (
             <MapPage
+              variant={page === "start" ? "home" : "map"}
               profiles={mcpProfiles}
               accesses={accesses}
               agents={agentProfiles}
@@ -940,6 +946,15 @@ export function App() {
           </footer>
         </div>
       </main>
+      <TessPanel
+        turns={tessTurns}
+        setTurns={setTessTurns}
+        context={{
+          version: 1,
+          route: { page, title: crumbs[crumbs.length - 1]?.label || "Home", crumbs: crumbs.map((c) => c.label) },
+          recent: diagnosticEvents.slice(-5).map((e) => ({ source: e.source, operation: e.operation, status: e.status })),
+        }}
+      />
       <Opening />
       {openingOpen && (
         <Suspense fallback={<div className="opening-loading" role="status">Preparando animação…</div>}>

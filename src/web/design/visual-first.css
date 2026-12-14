@@ -1434,3 +1434,43 @@ label.vf-search,
     border: 1px solid CanvasText;
   }
 }
+
+/* ---- Ecosystem Explorer: nós geométricos (SPEC-UX §6) ---- */
+.vf-node.vf-geo { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0; display: block; }
+.vf-geo-main { all: unset; box-sizing: border-box; cursor: pointer; display: grid; justify-items: center; gap: 4px; width: 100%; padding: 8px 6px; border-radius: var(--ds-radius-sm); text-align: center; color: var(--ds-text); }
+.vf-geo-main:hover { background: var(--ds-accent-soft); }
+.vf-geo-main:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
+.vf-geo-label { font-size: var(--ds-text-sm); font-weight: 600; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-width: 100%; }
+.vf-geo-state { font-size: var(--ds-text-xs); color: var(--ds-text-secondary); }
+.vf-geo-state.is-ok > span { color: var(--ds-success); }
+.vf-geo-state.is-attention > span { color: var(--ds-warning); }
+.vf-geo-state.is-error > span { color: var(--ds-danger); }
+.eg .eg-shape { fill: var(--ds-surface-raised); stroke: var(--ds-line-strong); stroke-width: 1.6; }
+.eg .eg-inner { fill: none; stroke: var(--ds-text-secondary); stroke-width: 1.4; }
+.vf-node.is-ok .eg .eg-shape { stroke: var(--ds-mint-strong); }
+.vf-node.is-attention .eg .eg-shape { stroke: var(--ds-warning); stroke-dasharray: 4 3; }
+.vf-node.is-error .eg .eg-shape { stroke: var(--ds-danger); stroke-width: 2.2; }
+.vf-node.is-selected .vf-geo-main { background: var(--ds-accent-soft); }
+.vf-node.is-selected .eg .eg-shape { stroke: var(--ds-accent); stroke-width: 2.6; }
+.eg-agent .eg-shape { fill: var(--ds-synthetic-soft); }
+.eg-mcp .eg-shape { fill: var(--ds-info-soft); }
+.vf-node.is-dim { opacity: 0.35; }
+.sb-subhead { padding: 8px 12px 2px; font-size: var(--ds-text-xs); text-transform: uppercase; letter-spacing: 0.06em; color: var(--ds-text-tertiary); list-style: none; }
+.vf-home-recent { margin-top: 24px; padding: 16px; border: 1px solid var(--ds-border-subtle, rgba(127,127,127,.25)); border-radius: 12px; }
+.vf-home-recent ul { list-style: none; padding: 0; margin: 8px 0 16px; display: grid; gap: 6px; font-size: var(--ds-text-sm); }
+.tess-fab { position: fixed; right: 20px; bottom: 20px; z-index: 60; width: 56px; height: 56px; border-radius: 50%; border: 1px solid var(--ds-border-subtle, rgba(127,127,127,.3)); background: var(--ds-surface-raised, #fff); display: grid; place-items: center; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,.18); }
+.tess-panel { position: fixed; right: 20px; bottom: 88px; z-index: 60; width: min(380px, calc(100vw - 40px)); max-height: 70vh; overflow: auto; display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 14px; border: 1px solid var(--ds-border-subtle, rgba(127,127,127,.3)); background: var(--ds-surface-raised, #fff); color: var(--ds-text-primary, inherit); box-shadow: 0 12px 36px rgba(0,0,0,.25); }
+.tess-panel header { display: flex; gap: 10px; align-items: center; }
+.tess-panel header div { flex: 1; display: grid; }
+.tess-panel small { color: var(--ds-text-secondary, inherit); font-size: var(--ds-text-xs, 12px); }
+.tess-ctx pre { font-size: 11px; max-height: 160px; overflow: auto; white-space: pre-wrap; }
+.tess-turns { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.tess-q { font-weight: 600; margin: 0; }
+.tess-a, .tess-err { margin: 4px 0 0; }
+.tess-err { color: var(--ds-text-warning, #8a5a00); }
+.tess-sugg { display: flex; gap: 6px; flex-wrap: wrap; }
+.tess-panel form { display: flex; gap: 6px; }
+.tess-panel input { flex: 1; min-width: 0; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--ds-border-subtle, rgba(127,127,127,.4)); background: transparent; color: inherit; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+/* Topbar fixa: fundo opaco para o conteúdo não "atravessar" ao rolar (o fundo anterior era inválido e caía em transparente). */
+html .tb { background: color-mix(in srgb, var(--ds-surface-raised, #f8f6f1) 92%, transparent); backdrop-filter: blur(16px) saturate(140%); }

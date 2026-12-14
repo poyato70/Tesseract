@@ -7,7 +7,7 @@ const base = `http://127.0.0.1:${process.env.PORT || 4399}`;
 const label = process.argv[2] || "atual";
 const dir = join("docs/relatorios/evidencias/missao-25/app", label);
 mkdirSync(dir, { recursive: true });
-const routes = [["home", "/"], ["integracoes", "/engenharia/integracoes"], ["explorer", "/investigacao/explorer"], ["ia", "/configuracoes/ia"], ["sobre", "/configuracoes/sobre"]];
+const routes = [["home", "/"], ["mapa", "/mapa"], ["integracoes", "/engenharia/integracoes"], ["explorer", "/investigacao/explorer"], ["ia", "/configuracoes/ia"], ["sobre", "/configuracoes/sobre"]];
 const b = await chromium.launch();
 for (const scheme of (process.env.SCHEMES || "light,dark").split(",")) {
   const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: scheme, reducedMotion: "reduce" });
