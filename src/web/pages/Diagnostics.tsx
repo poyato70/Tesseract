@@ -3,6 +3,7 @@ import { Check, Copy, Download } from "lucide-react";
 import type { DiagnosticEvent } from "../../server/diagnostics/service.js";
 import { sanitizeDiagnosticText } from "../../shared/diagnostic-sanitizer.js";
 import { manageRequest } from "../api.js";
+import { ActivityTrace } from "../trace/ActivityTrace.js";
 export function DiagnosticPanel() {
   const [rows, setRows] = useState<DiagnosticEvent[]>([]),
     [error, setError] = useState("");
@@ -73,6 +74,7 @@ export function DiagnosticPanel() {
   }
   return (
     <>
+      <ActivityTrace events={rows} />
       <h2>Diagnóstico</h2>
       <p>
         Log operacional desta sessão, mantido na memória do serviço. Tokens,
