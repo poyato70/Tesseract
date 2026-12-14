@@ -4,7 +4,7 @@
 
 ## 1. Preparar o computador
 
-Instale Git for Windows, Node.js 22.21+ ou 24.6+ (com npm), PowerShell 7 e Microsoft Edge. GitHub CLI é recomendado para obter o repositório privado. Azure CLI, Python, Docker e .NET não são exigidos para executar o dashboard. O MCP local pode baixar seu próprio binário no primeiro uso; mantenha acesso HTTPS ao registro npm e aos serviços Microsoft.
+Instale Git for Windows, Node.js superior a 22.21.0 (com npm), PowerShell 7 e Microsoft Edge. GitHub CLI é recomendado para obter o repositório privado. Azure CLI, Python, Docker e .NET não são exigidos para executar o dashboard. O MCP local pode baixar seu próprio binário no primeiro uso; mantenha acesso HTTPS ao registro npm e aos serviços Microsoft.
 
 ```powershell
 winget install --id Git.Git -e

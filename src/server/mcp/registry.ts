@@ -318,6 +318,16 @@ export class McpRegistry {
       }
     this.states.delete(id);
   }
+  /** Encerra só as conexões da sessão que dependem de outra identidade. */
+  async retainIdentity(sessionId: string, accessId: string | undefined) {
+    for (const live of [...this.live.values()])
+      if (
+        live.sessionId === sessionId &&
+        !independentMcp(live.profile) &&
+        live.profile.accessId !== accessId
+      )
+        await this.disconnect(live.profile.id);
+  }
   async closeSession(sessionId: string) {
     for (const live of [...this.live.values()])
       if (live.sessionId === sessionId) await this.disconnect(live.profile.id);
@@ -422,7 +432,6 @@ export class McpRegistry {
                 headers,
                 signal: AbortSignal.any([
                   controller.signal,
-                  ctx.signal,
                   options?.signal || new AbortController().signal,
                 ]),
               },
@@ -562,6 +571,10 @@ export class McpRegistry {
         },
         { once: true },
       );
+      // A conexão viva não herda o ciclo de vida do request nem da sessão que a
+      // criou: só termina por mudança de configuração, desconexão explícita,
+      // troca de identidade da sessão ou logout.
+      ctx.signal.removeEventListener("abort", abortParent);
       this.live.set(key, live);
       client.onclose = () => controller.abort();
       ctx.diagnose?.({

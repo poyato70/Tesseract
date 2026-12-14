@@ -190,10 +190,24 @@ export function registerConnectionRoutes(
       d.setCookie(reply, result.id);
       return { url: result.url };
     }
-    s.controller.abort();
-    s.controller = new AbortController();
-    s.userId = "";
-    await d.identity.connectApplication(s.id, accessId);
+    const current = await d.accesses.get(accessId);
+    const alreadyActive =
+      !!s.userId &&
+      s.principalKind === "application" &&
+      s.accessId === accessId &&
+      s.accessVersion === current.configurationVersion &&
+      !s.controller.signal.aborted;
+    // Reconectar a mesma identidade é idempotente: não derruba as conexões MCP
+    // que já a utilizam. Só uma troca de identidade encerra as dependentes.
+    if (!alreadyActive) {
+      s.controller.abort();
+      s.controller = new AbortController();
+      s.userId = "";
+      await d.identity.connectApplication(s.id, accessId);
+      await d.mcps.retainIdentity?.(s.id, accessId);
+    } else {
+      await d.identity.applications.token(accessId, "https://management.azure.com");
+    }
     const access = await d.accesses.get(accessId),
       info = await d.identity.applications.details(
         accessId,

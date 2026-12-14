@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
     [ValidateRange(1024, 65535)]
     [int]$Port = 4317,
@@ -166,7 +166,7 @@ else { Add-PreflightCheck 'Sistema' 'Arquitetura' 'APROVADO' "Processo $env:PROC
 
 $nodeCommand = Get-Command node.exe -ErrorAction SilentlyContinue
 $nodeAvailable = $false
-if (-not $nodeCommand) { Add-PreflightCheck 'Ferramentas' 'Node.js' 'BLOQUEADO' 'Node.js não está no PATH. Instale Node.js 24 LTS (24.6+) ou 22 LTS (22.21+) pelo procedimento corporativo e reabra o terminal.' }
+if (-not $nodeCommand) { Add-PreflightCheck 'Ferramentas' 'Node.js' 'BLOQUEADO' 'Node.js não está no PATH. Instale Node.js superior a 22.21.0 (recomendado: a LTS corporativa vigente) pelo procedimento corporativo e reabra o terminal.' }
 else {
     $nodeVersionText = ''
     try {
@@ -174,10 +174,9 @@ else {
         $nodeAvailable = $LASTEXITCODE -eq 0
     } catch { $nodeAvailable = $false }
     $nodeMatch = [regex]::Match($nodeVersionText, '^v(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)')
-    $nodeSupported = $false
-    if ($nodeMatch.Success) { $major = [int]$nodeMatch.Groups['major'].Value; $minor = [int]$nodeMatch.Groups['minor'].Value; $nodeSupported = ($major -eq 24 -and $minor -ge 6) -or ($major -eq 22 -and $minor -ge 21) }
+    $nodeSupported = Test-NodeVersionSupported -VersionText $nodeVersionText
     if ($nodeSupported) {
-        Add-PreflightCheck 'Ferramentas' 'Node.js' 'APROVADO' "Versão $nodeVersionText compatível com a faixa requerida pelo toolchain."
+        Add-PreflightCheck 'Ferramentas' 'Node.js' 'APROVADO' "Versão $nodeVersionText atende ao mínimo (superior a 22.21.0). Versão testada em CI: linha 24."
         & $nodeCommand.Source -e 'process.exit(0)' 2>$null
         if ($LASTEXITCODE -eq 0) { Add-PreflightCheck 'Políticas' 'Subprocesso Node.js' 'APROVADO' 'Execução básica de subprocesso Node.js permitida.' }
         else { Add-PreflightCheck 'Políticas' 'Subprocesso Node.js' 'BLOQUEADO' 'O Windows ou uma política local bloqueou a execução de Node.js.' }
@@ -186,7 +185,7 @@ else {
         else { Add-PreflightCheck 'Rede' 'Proxy do Node.js' 'BLOQUEADO' 'Node.js não reconheceu o suporte oficial a proxy deste pacote.' }
     } else {
         $detectedVersion = if ($nodeMatch.Success) { $nodeMatch.Value } else { 'não identificada' }
-        Add-PreflightCheck 'Ferramentas' 'Node.js' 'BLOQUEADO' "Versão detectada: $detectedVersion. Requer Node.js 24.6.x ou superior na linha 24, ou 22.21.x ou superior na linha 22. Selecione a versão corporativa aprovada e reabra o terminal; versões de outras linhas não atendem ao package.json."
+        Add-PreflightCheck 'Ferramentas' 'Node.js' 'BLOQUEADO' "Versão detectada: $detectedVersion. Requer Node.js superior a 22.21.0 (ex.: 22.21.1, 22.22.0, 23.x, 24.x ou posterior). Selecione a versão corporativa aprovada e reabra o terminal."
     }
 }
 
