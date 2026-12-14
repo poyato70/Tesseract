@@ -92,3 +92,11 @@ html[data-appearance="dark"] :where(h1, h2, h3, h4, h5, h6, legend, summary) {
 html[data-appearance="dark"] :where(a, .if-link) {
   color: var(--ds-info);
 }
+/* Painéis legados com gradiente fixo (styles-rebuild.css) */
+html[data-appearance="dark"] :is(.cat-card, .cat-intro, .cat-panel, .idt-activity, .idt-card, .idt-side, .if-card, .if-summary, .il-card, .lx-gate, .lx-panel, .lx-toolbar, .nm-card, .tt-advance) {
+  background: var(--ds-surface-raised) !important;
+  color: var(--ds-text);
+  border-color: var(--ds-line);
+}
+html[data-appearance="dark"] :is(td, th) { color: var(--ds-text); }
+html[data-appearance="dark"] th { color: var(--ds-text-secondary); }
