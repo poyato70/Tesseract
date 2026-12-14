@@ -9,6 +9,7 @@ import "../src/web/design/tokens.css";
 import "../src/web/design/components.css";
 import "../src/web/design/visual-first.css";
 import "../src/web/design/theme-obsidian.css";
+import "../src/web/design/shell-workbench.css";
 import { themeBootScript } from "../src/web/lib/theme";
 export const metadata = {
   title: "TESSERACT · Financial Intelligence",

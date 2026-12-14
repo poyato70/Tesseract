@@ -3,7 +3,7 @@
  * expande ao passar o mouse ou receber foco. Pode ser fixada aberta.
  * No celular vira uma barra inferior com um painel completo.
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowRight,
   BarChart3,
@@ -23,8 +23,8 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
-  Pin,
-  PinOff,
+  PanelLeftClose,
+  PanelLeftOpen,
   Plug,
   WalletCards,
   X,
@@ -95,12 +95,15 @@ export function groupOf(page: string) {
   return menu.find((g) => g.items?.some((i) => i.id === page))?.id;
 }
 
+/** Aberta por padrão em telas largas; a escolha do usuário prevalece. */
 function readPinned() {
   try {
-    return localStorage.getItem("tesseract-sidebar-pin") === "1";
+    const v = localStorage.getItem("tesseract-sidebar-pin");
+    if (v === "1" || v === "0") return v === "1";
   } catch {
-    return false;
+    /* armazenamento indisponível */
   }
+  return typeof window !== "undefined" && window.innerWidth >= 1280;
 }
 
 export function Sidebar({
@@ -121,11 +124,10 @@ export function Sidebar({
   onPinnedChange?: (pinned: boolean) => void;
 }) {
   const [pinned, setPinned] = useState(readPinned);
-  const [hovered, setHovered] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openGroup, setOpenGroup] = useState<string | undefined>(() => groupOf(page));
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const open = pinned || hovered || mobileOpen;
+  // A barra só expande por escolha explícita e empurra o conteúdo; nunca o cobre.
+  const open = pinned || mobileOpen;
 
   useEffect(() => {
     const g = groupOf(page);
@@ -139,20 +141,9 @@ export function Sidebar({
     }
     onPinnedChange?.(pinned);
   }, [pinned]);
-  useEffect(() => () => clearTimeout(timer.current), []);
-
-  const enter = () => {
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => setHovered(true), 90);
-  };
-  const leave = () => {
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => setHovered(false), 220);
-  };
   const go = (id: string) => {
     onSelect(id);
     setMobileOpen(false);
-    if (!pinned) setHovered(false);
   };
 
   return (
@@ -160,21 +151,8 @@ export function Sidebar({
       <aside
         className={`sb${open ? " is-open" : ""}${pinned ? " is-pinned" : ""}${mobileOpen ? " is-mobile-open" : ""}`}
         aria-label="Navegação principal"
-        onMouseEnter={enter}
-        onMouseLeave={leave}
-        onFocus={() => {
-          clearTimeout(timer.current);
-          setHovered(true);
-        }}
-        onBlur={(e) => {
-          if (!e.currentTarget.contains(e.relatedTarget as Node)) leave();
-        }}
         onKeyDown={(e) => {
-          if (e.key === "Escape") {
-            setHovered(false);
-            setMobileOpen(false);
-            (document.activeElement as HTMLElement)?.blur();
-          }
+          if (e.key === "Escape" && mobileOpen) setMobileOpen(false);
         }}
       >
         <div className="sb-glass">
@@ -192,31 +170,11 @@ export function Sidebar({
               </span>
               <span className="sb-word">TESSERACT</span>
             </a>
-            <button
-              type="button"
-              className="sb-pin"
-              aria-pressed={pinned}
-              aria-label={pinned ? "Soltar menu (esconder automaticamente)" : "Fixar menu aberto"}
-              title={pinned ? "Esconder automaticamente" : "Fixar aberto"}
-              onClick={() => setPinned(!pinned)}
-            >
-              {pinned ? <PinOff size={16} /> : <Pin size={16} />}
-            </button>
             <button type="button" className="sb-close" aria-label="Fechar menu" onClick={() => setMobileOpen(false)}>
               <X size={18} />
             </button>
           </header>
 
-          <div className="sb-profile" title={session.detail}>
-            <span className="sb-avatar">
-              <img src="/tesseract-symbol.png" alt="" width="30" height="30" />
-              <i className={session.online ? "is-online" : ""} aria-hidden="true" />
-            </span>
-            <span className="sb-who">
-              <strong>{session.label}</strong>
-              <small>{session.detail}</small>
-            </span>
-          </div>
 
           <nav className="sb-nav">
             {menu.map((g) => {
@@ -273,23 +231,12 @@ export function Sidebar({
             })}
           </nav>
 
-          {nextStep && (
-            <button type="button" className="sb-next" onClick={() => {
-              nextStep.onClick();
-              setMobileOpen(false);
-            }} title={`Próximo passo: ${nextStep.title}`}>
-              <span className="sb-next-orb" aria-hidden="true">
-                <ArrowRight size={16} />
-              </span>
-              <span className="sb-next-text">
-                <small>PRÓXIMO PASSO</small>
-                <strong>{nextStep.title}</strong>
-                <em>{nextStep.detail}</em>
-              </span>
-            </button>
-          )}
 
           <footer className="sb-foot">
+            <button type="button" className="sb-toggle" aria-pressed={pinned} aria-label={pinned ? "Recolher menu" : "Expandir menu"} title={pinned ? "Recolher menu" : "Expandir menu"} onClick={() => setPinned(!pinned)}>
+              <span className="sb-icon">{pinned ? <PanelLeftClose size={19} aria-hidden="true" /> : <PanelLeftOpen size={19} aria-hidden="true" />}</span>
+              <span className="sb-text">Recolher menu</span>
+            </button>
             <button type="button" className={`sb-parent${page === "help" ? " is-current" : ""}`} aria-label="Guia e referências" title={open ? undefined : "Guia e referências"} onClick={() => go("help")}>
               <span className="sb-icon">
                 <CircleHelp size={19} aria-hidden="true" />

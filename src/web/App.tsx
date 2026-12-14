@@ -442,9 +442,9 @@ export function App() {
       : page === "home"
       ? [{ label: "Explorar" }, { label: "Mapa do ecossistema" }]
       : [
-          // Área e página com o mesmo nome (ex.: Discovery Board) aparecem uma vez só.
-          { label: moduleOfArea[routeSection(route)] },
-          ...(routeSection(route) === routeTitle(route) || (routeSection(route) as string) === moduleOfArea[routeSection(route)] ? [] : [{ label: routeSection(route), page: route.page === "integration" ? "integrations" : undefined }]),
+          // Home › Módulo › Página. A área funcional fica no rótulo acima do título, não no caminho.
+          ...((routeSection(route) as string) === moduleOfArea[routeSection(route)] && routeSection(route) === routeTitle(route) ? [] : [{ label: moduleOfArea[routeSection(route)] }]),
+          ...(route.page === "integration" ? [{ label: "Integrações e MCPs", page: "integrations" }] : []),
           { label: route.page === "integration" ? integration?.name || "Integração" : routeTitle(route) },
         ]),
   ];
@@ -477,7 +477,8 @@ export function App() {
           onNavigate={(id) => navigate(id)}
           onOpenIntegration={(id, tab) => openIntegration(id, tab)}
           alerts={recentFailures}
-          session={{ label: boot?.authenticated ? `Azure · ${activeAccess?.name || "conectado"}` : "Azure · desconectado", online: !!boot?.authenticated }}
+          events={diagnosticEvents}
+          onOpenNotifications={() => void refreshDiagnostics()}
         />
 
         <div className="lx-content">

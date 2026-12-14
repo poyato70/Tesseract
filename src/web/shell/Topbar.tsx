@@ -5,6 +5,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Bell, ChevronRight, Search, ShieldCheck } from "lucide-react";
 import "./palette.js";
 import { commandResults } from "./commands.js";
+import type { DiagnosticEvent } from "../../server/diagnostics/service.js";
+import { describeEvent } from "../trace/activity.js";
+import { Tip } from "../ds/Tip.js";
 
 type Hit = { id: string; group: string; label: string; hint: string; go: () => void };
 
@@ -16,16 +19,33 @@ export function Topbar({
   onNavigate,
   onOpenIntegration,
   alerts,
-  session,
+  events,
+  onOpenNotifications,
 }: {
+  events: DiagnosticEvent[];
+  onOpenNotifications?: () => void;
   crumbs: { label: string; page?: string }[];
   onCrumb: (page: string) => void;
   integrations: { id: string; name: string }[];
   onNavigate: (page: string) => void;
   onOpenIntegration: (id: string, tab?: "visao" | "testar") => void;
   alerts: number;
-  session: { label: string; online: boolean };
 }) {
+  const [notesOpen, setNotesOpen] = useState(false);
+  const notesRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!notesOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (!notesRef.current?.contains(e.target as Node)) setNotesOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setNotesOpen(false);
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [notesOpen]);
   const [busy, setBusy] = useState(0);
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -148,18 +168,37 @@ export function Topbar({
             <TesseractLoader size={20} label={busy > 1 ? `${busy} execuções` : "Executando"} />
           </span>
         ) : (
-          <span className="tb-chip" title="O Tesseract só executa leituras aprovadas">
-            <ShieldCheck size={14} aria-hidden="true" /> Somente leitura
-          </span>
+          <Tip text="Modo somente leitura: o Tesseract só executa consultas e ferramentas de leitura aprovadas. Nenhuma alteração é feita na nuvem ou nos servidores MCP.">
+            <button type="button" className="tb-ro" aria-label="Modo somente leitura">
+              <ShieldCheck size={16} aria-hidden="true" />
+            </button>
+          </Tip>
         )}
-        <button type="button" className="tb-icon" aria-label={alerts ? `${alerts} falha(s) recentes — abrir Atividade` : "Atividade"} onClick={() => onNavigate("diagnostics")}>
-          <Bell size={17} aria-hidden="true" />
-          {alerts > 0 && <b>{alerts}</b>}
-        </button>
-        <button type="button" className={`tb-session${session.online ? " is-online" : ""}`} onClick={() => onNavigate("accesses")} title="Credencial Microsoft Entra ativa nesta sessão. Necessária para custos Azure e integrações Microsoft; GitHub, AWS e servidores com token próprio não dependem dela.">
-          <i aria-hidden="true" />
-          <span>{session.label}</span>
-        </button>
+        <div className="tb-wrap" ref={notesRef}>
+          <button
+            type="button"
+            className="tb-icon"
+            aria-label={alerts ? `Notificações: ${alerts} falha(s) recente(s)` : "Notificações"}
+            aria-expanded={notesOpen}
+            aria-controls="tb-notes"
+            onClick={() => {
+              if (!notesOpen) onOpenNotifications?.();
+              setNotesOpen(!notesOpen);
+            }}
+          >
+            <Bell size={17} aria-hidden="true" />
+            {alerts > 0 && <b>{alerts}</b>}
+          </button>
+          {notesOpen && (
+            <Notifications
+              events={events}
+              onAll={() => {
+                setNotesOpen(false);
+                onNavigate("diagnostics");
+              }}
+            />
+          )}
+        </div>
       </div>
     </header>
   );
@@ -182,5 +221,40 @@ function ThemeSelect() {
       <option value="light">Claro</option>
       <option value="dark">Noturno</option>
     </select>
+  );
+}
+
+/** Painel de notificações: o que pede atenção, em linguagem simples. Detalhe técnico fica em Atividade e auditoria. */
+function Notifications({ events, onAll }: { events: DiagnosticEvent[]; onAll: () => void }) {
+  const items = events
+    .map((e) => ({ e, v: describeEvent(e) }))
+    .filter(({ v }) => !v.routine)
+    .slice(-12)
+    .reverse();
+  const mark = { ok: "●", warn: "▲", error: "⊘" } as const;
+  return (
+    <section id="tb-notes" className="nt" aria-label="Notificações">
+      <h2>Notificações</h2>
+      {items.length === 0 ? (
+        <p className="nt-empty">Nada pedindo atenção. Leituras de rotina ficam em Atividade e auditoria.</p>
+      ) : (
+        <ul>
+          {items.map(({ e, v }, i) => (
+            <li key={i} title={v.technical}>
+              <span className={`tone-${v.tone}`} aria-hidden="true">{mark[v.tone]}</span>
+              <span>
+                {v.title} <span className={`tone-${v.tone}`}>· {v.outcome}</span>
+              </span>
+              <small>{new Date(e.time).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</small>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="nt-foot">
+        <button type="button" className="vf-chip" onClick={onAll}>
+          Abrir atividade e auditoria
+        </button>
+      </div>
+    </section>
   );
 }
