@@ -14,7 +14,7 @@ export type AiProviderState =
 /** Rotas corporativas possíveis. Condicionais e não sequenciais. */
 export type AiRoute = "hosted-agent" | "custom-agent-corporate-inference";
 
-export type AiRequest = { purpose: "explain-result" | "compare-tools" | "draft-spec"; input: string; requester: string };
+export type AiRequest = { purpose: "explain-result" | "compare-tools" | "draft-spec" | "explain-context"; input: string; requester: string };
 export type AiResponse = { text: string; provider: string; untrusted: true };
 
 export interface AiProvider {
