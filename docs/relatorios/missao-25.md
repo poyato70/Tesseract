@@ -42,3 +42,20 @@
 
 - Splash ausente: causa provável é movimento reduzido no Windows (`MinAnimate=0`); confirmar na máquina do usuário.
 - Legenda do mapa sobrepõe nós em canvas pequeno (rastreamento); ajustar na fatia F7.
+
+## Fases F2–F10 (implementação na aplicação) — 14/12/2026
+
+Executado em worktree isolado (`ux/fases-restantes`), servidor de teste na porta 4399 com diretório de dados sandbox. A instância real (4317) não foi usada.
+
+| Entrega | Onde | Evidência |
+|---|---|---|
+| Home em `/`, Mapa em `/mapa`, menu em 5 módulos (D1/D5), breadcrumb Home › Módulo › Funcionalidade, "Alocação de custos" (D2) | `src/web/shell/{routes,Sidebar}.ts(x)`, `src/web/visual/MapPage.tsx` | `tests/web/evolucao-ux.test.ts`, `app/fases/home-*.png` |
+| Ecosystem Explorer com geometria por tipo e nós compactos; detalhes no inspetor | `src/web/visual/{EntityGlyph,EcosystemMap}.tsx` | `app/fases/mapa-*.png` |
+| Modos do Mapa: Estrutura, Rastreamento, Impacto, FinOps Overlay (sem custo real, explica em vez de inventar) | `ecosystem-model.ts` (`modeFocus`) | `tests/web/activity-trace.test.ts`, `mapa-impacto-dark.png` |
+| Investigação de atividades: correlação por requestId, zonas de confiança, retentativas, falhas, exportação de rastro (custo/tokens "não disponível") | `src/web/trace/*`, página Atividade e auditoria | `tests/web/activity-trace.test.ts`, `atividades-dark.png` |
+| Tess contextual: WorkspaceContext v1 (rota, seleção do mapa, eventos recentes), redação no cliente e no servidor, `POST /api/ai/explain`, 503 sem provedor | `src/web/shell/TessPanel.tsx`, `src/server/ai/workspace-context.ts` | `tests/server/workspace-context.test.ts`, `tess.png`, `mapa-tess-selecao-dark.png` |
+| Topbar sobreposta: `background` com duas cores era inválido e virava transparente | `visual-first.css` | `scroll-mapa-*.png` |
+
+Validação observada: vitest 90 arquivos / 360 testes aprovados; `tsc --noEmit` e build do servidor sem erros; `scripts/ux-app-validate.mjs` 17/17 no servidor isolado.
+
+Sem validação nesta missão: azmcp real com credenciais corporativas; provedor de IA real (só o 503 e o stub de teste); e2e completo (`tests/e2e/*`) não foi executado porque a spec aponta para a 4317 por padrão.

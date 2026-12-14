@@ -10,6 +10,7 @@ import { manageRequest } from "../api.js";
 export type TessContext = {
   version: 1;
   route: { page: string; title: string; crumbs: string[] };
+  selection?: { kind: string; label: string; state?: string };
   recent?: { source: string; operation: string; status: string }[];
 };
 type Turn = { q: string; a?: string; error?: string };
@@ -53,7 +54,7 @@ export function TessPanel({ context, turns, setTurns }: { context: TessContext; 
             <button type="button" className="vf-chip" onClick={() => setOpen(false)} aria-label="Fechar Tess"><X size={14} /></button>
           </header>
           <details className="tess-ctx">
-            <summary>Contexto enviado: {context.route.crumbs.join(" › ")}</summary>
+            <summary>Contexto enviado: {context.route.crumbs.join(" › ")}{context.selection ? ` · ${context.selection.label}` : ""}</summary>
             <pre>{JSON.stringify(context, null, 2)}</pre>
           </details>
           <ol className="tess-turns" aria-live="polite">
@@ -66,7 +67,7 @@ export function TessPanel({ context, turns, setTurns }: { context: TessContext; 
             ))}
           </ol>
           <div className="tess-sugg">
-            <button type="button" className="vf-chip" disabled={busy} onClick={() => ask("O que esta tela mostra?")}>O que esta tela mostra?</button>
+            <button type="button" className="vf-chip" disabled={busy} onClick={() => ask(context.selection ? `O que é ${context.selection.label} e qual o estado dela?` : "O que esta tela mostra?")}>{context.selection ? "Explicar seleção" : "O que esta tela mostra?"}</button>
             <button type="button" className="vf-chip" disabled={busy} onClick={() => ask("O que fazer a seguir aqui?")}>O que fazer a seguir?</button>
           </div>
           <form onSubmit={(e) => { e.preventDefault(); ask(q); }}>

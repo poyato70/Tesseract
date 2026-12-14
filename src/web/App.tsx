@@ -81,6 +81,7 @@ export function App() {
   const [recentId, setRecentId] = useState(() => (route.page === "integration" ? route.connectionId : ""));
   const [settingsLoaded, setSettingsLoaded] = useState(false);
   const [diagnosticEvents, setDiagnosticEvents] = useState<DiagnosticEvent[]>([]);
+  const [tessSelection, setTessSelection] = useState<{ kind: string; label: string; state?: string }>();
   const [tessTurns, setTessTurns] = useState<{ q: string; a?: string; error?: string }[]>([]);
   const [activityLoading, setActivityLoading] = useState(false);
   const [accesses, setAccesses] = useState<PublicAccessProfile[]>([]);
@@ -617,6 +618,7 @@ export function App() {
           {(page === "home" || page === "start") && (
             <MapPage
               variant={page === "start" ? "home" : "map"}
+              onSelectionChange={setTessSelection}
               profiles={mcpProfiles}
               accesses={accesses}
               agents={agentProfiles}
@@ -952,6 +954,7 @@ export function App() {
         context={{
           version: 1,
           route: { page, title: crumbs[crumbs.length - 1]?.label || "Home", crumbs: crumbs.map((c) => c.label) },
+          selection: page === "home" ? tessSelection : undefined,
           recent: diagnosticEvents.slice(-5).map((e) => ({ source: e.source, operation: e.operation, status: e.status })),
         }}
       />
