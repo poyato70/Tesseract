@@ -354,13 +354,11 @@ export function matches(n: MapNode, q: string) {
 }
 
 /** Posições: colunas fixas, alturas por tipo, colunas longas recolhidas além de `cap`. */
-export const NODE_W = 248;
-export const COL_GAP = 96;
-export function nodeHeight(n: MapNode) {
-  // Alturas reservadas ≥ conteúdo renderizado (tipo, nome em até 2 linhas, sublabel, estado).
-  const tools = n.tools?.length || 0;
-  if (n.kind === "mcp") return 212 + (tools ? 16 + Math.min(3, tools) * 24 + (tools > 3 ? 22 : 0) : 0);
-  return 128;
+export const NODE_W = 180;
+export const COL_GAP = 120;
+/** Nó geométrico (SPEC-UX §6): forma, nome em até 2 linhas e um indicador. Detalhes vão ao inspetor. */
+export function nodeHeight(_n: MapNode) {
+  return 124;
 }
 export function layout(nodes: MapNode[], opts: { cap?: number; expanded?: Set<number> } = {}) {
   const cap = opts.cap ?? 12;
@@ -375,7 +373,7 @@ export function layout(nodes: MapNode[], opts: { cap?: number; expanded?: Set<nu
     for (const n of shown) {
       const h = nodeHeight(n);
       pos.set(n.id, { x: 24 + col * (NODE_W + COL_GAP), y, h });
-      y += h + 20;
+      y += h + 16;
     }
     if (hidden.get(col)) y += 48;
     height = Math.max(height, y);

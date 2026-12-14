@@ -7,8 +7,9 @@
  */
 import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from "react";
 import { Bot, Boxes, Braces, Database, KeyRound, Layers, Maximize2, Minus, Plus, Search, Server, Sparkles } from "lucide-react";
-import { COLUMNS, NODE_W, kindLabel, layout, matches, type EntityKind, type MapEdge, type MapNode } from "./ecosystem-model.js";
-import { Dot, HealthBadge } from "./primitives.js";
+import { COLUMNS, COL_GAP, NODE_W, kindLabel, layout, matches, type EntityKind, type MapEdge, type MapNode } from "./ecosystem-model.js";
+import { Dot } from "./primitives.js";
+import { EntityGlyph, healthMark, shapeName } from "./EntityGlyph.js";
 
 export const kindIcon: Record<EntityKind, typeof Server> = {
   identity: KeyRound,
@@ -112,15 +113,18 @@ export function EcosystemMap({
     drag.current = undefined;
   };
 
+  // Relações ligam as formas (centro do glifo), não as bordas de cartões.
+  const GLYPH_Y = 36, GLYPH_R = 30;
   const path = (e: MapEdge) => {
     const a = pos.get(e.from)!, b = pos.get(e.to)!;
-    const ay = a.y + Math.min(a.h / 2, 38), by = b.y + Math.min(b.h / 2, 38);
-    const forward = a.x <= b.x;
-    const x1 = forward ? a.x + NODE_W : a.x, x2 = forward ? b.x : b.x + NODE_W;
+    const ay = a.y + GLYPH_Y, by = b.y + GLYPH_Y;
+    const ac = a.x + NODE_W / 2, bc = b.x + NODE_W / 2;
     if (a.x === b.x) {
-      const x = a.x + NODE_W, bend = 48;
+      const x = ac + GLYPH_R, bend = 56;
       return `M ${x} ${ay} C ${x + bend} ${ay}, ${x + bend} ${by}, ${x} ${by}`;
     }
+    const forward = ac <= bc;
+    const x1 = forward ? ac + GLYPH_R : ac - GLYPH_R, x2 = forward ? bc - GLYPH_R : bc + GLYPH_R;
     const mid = (x1 + x2) / 2;
     return `M ${x1} ${ay} C ${mid} ${ay}, ${mid} ${by}, ${x2} ${by}`;
   };
@@ -197,7 +201,7 @@ export function EcosystemMap({
       >
         <div className="vf-map-stage" style={{ width, height, transform: `translate(${offset.x}px, ${offset.y}px) scale(${scale})` }}>
           {COLUMNS.map((c, i) => (
-            <span key={c} className="vf-col-title" style={{ left: 24 + i * (NODE_W + 96), width: NODE_W }}>
+            <span key={c} className="vf-col-title" style={{ left: 24 + i * (NODE_W + COL_GAP), width: NODE_W }}>
               {c}
             </span>
           ))}
@@ -221,49 +225,26 @@ export function EcosystemMap({
             return (
               <article
                 key={n.id}
-                className={`vf-node is-${n.kind} is-${n.health}${sel ? " is-selected" : ""}${dim ? " is-dim" : ""}`}
+                className={`vf-node vf-geo is-${n.kind} is-${n.health}${sel ? " is-selected" : ""}${dim ? " is-dim" : ""}`}
                 style={{ left: p.x, top: p.y, width: NODE_W, minHeight: p.h }}
                 aria-label={`${kindLabel[n.kind]}: ${n.label}`}
               >
-                <button type="button" className="vf-node-main" aria-pressed={sel} onClick={() => onSelect(sel ? undefined : n.id)}>
-                  <span className="vf-node-icon" aria-hidden="true">
-                    <Icon size={18} />
+                <button
+                  type="button"
+                  className="vf-geo-main"
+                  aria-pressed={sel}
+                  title={n.sublabel ? `${n.label} — ${n.sublabel}` : n.label}
+                  onClick={() => onSelect(sel ? undefined : n.id)}
+                >
+                  <EntityGlyph kind={n.kind} />
+                  <strong className="vf-geo-label">{n.label}</strong>
+                  <span className={`vf-geo-state is-${n.health}`}>
+                    <span aria-hidden="true">{healthMark[n.health]}</span> {n.healthLabel}
+                    {n.kind === "mcp" && n.tools?.length ? ` · ${n.tools.length} tools` : ""}
+                    {n.alerts.length > 0 ? ` · ${n.alerts.length} aviso(s)` : ""}
                   </span>
-                  <span className="vf-node-text">
-                    <span className="vf-node-kind">{kindLabel[n.kind]}</span>
-                    <strong>{n.label}</strong>
-                    {n.sublabel && <span className="vf-node-sub">{n.sublabel}</span>}
-                  </span>
+                  <span className="sr-only">{kindLabel[n.kind]}, forma: {shapeName[n.kind]}</span>
                 </button>
-                <span className="vf-node-status">
-                  <HealthBadge health={n.health} label={n.healthLabel} size="sm" />
-                  {n.alerts.length > 0 && <span className="vf-alert-count" title={n.alerts.join("\n")}>{n.alerts.length} aviso(s)</span>}
-                </span>
-                {n.kind === "mcp" && (
-                  <>
-                    {n.tools && n.tools.length > 0 ? (
-                      <ul className="vf-node-tools" aria-label="Tools">
-                        {n.tools.slice(0, 3).map((t) => (
-                          <li key={t.name}>
-                            <Dot tone={t.op === "write" ? "error" : t.approved ? "ok" : "idle"} label={t.op === "write" ? "Escrita, bloqueada" : t.approved ? "Aprovada" : "Descoberta, não aprovada"} />
-                            <code>{t.name}</code>
-                          </li>
-                        ))}
-                        {n.tools.length > 3 && <li className="vf-more">+{n.tools.length - 3} tool(s)</li>}
-                      </ul>
-                    ) : (
-                      <p className="vf-node-empty">Tools ainda não descobertas</p>
-                    )}
-                    <div className="vf-node-actions">
-                      <button type="button" className="vf-mini is-primary" onClick={() => onCreateTool(n)}>
-                        <Plus size={13} aria-hidden="true" /> Criar Tool
-                      </button>
-                      <button type="button" className="vf-mini" onClick={() => onViewJson(n)}>
-                        <Braces size={13} aria-hidden="true" /> Ver JSON
-                      </button>
-                    </div>
-                  </>
-                )}
               </article>
             );
           })}
@@ -275,7 +256,7 @@ export function EcosystemMap({
                 key={col}
                 type="button"
                 className="vf-more-btn"
-                style={{ left: 24 + col * (NODE_W + 96), top: (last ? last.y + last.h : 56) + 20, width: NODE_W }}
+                style={{ left: 24 + col * (NODE_W + COL_GAP), top: (last ? last.y + last.h : 56) + 20, width: NODE_W }}
                 onClick={() => setExpanded((s) => new Set(s).add(col))}
               >
                 Mostrar mais {count} em “{COLUMNS[col]}”
