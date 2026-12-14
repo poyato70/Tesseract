@@ -30,7 +30,9 @@ export function MapPage({
   onOpenIntegration,
   onGovernance,
   onLogin,
+  variant = "map",
 }: {
+  variant?: "home" | "map";
   profiles: IntegrationProfile[];
   accesses: PublicAccessProfile[];
   agents: PublicAgent[];
@@ -44,6 +46,7 @@ export function MapPage({
   onGovernance: (intent: GovIntent) => void;
   onLogin: () => void;
 }) {
+  const isHome = variant === "home";
   const [gov, setGov] = useState<{ snapshots: GovSnapshot[]; candidates: GovCandidate[]; at: number }>();
   const [govError, setGovError] = useState<{ status?: number; message?: string }>();
   const [selected, setSelected] = useState<string>();
@@ -122,9 +125,9 @@ export function MapPage({
     <div className="vf-page">
       <header className="vf-hero">
         <div>
-          <span className="vf-eyebrow">Mapa</span>
-          <h1>Mapa do ecossistema</h1>
-          <p className="vf-lede">Integrações, tools, capabilities e consumidores, com estado real.</p>
+          <span className="vf-eyebrow">{isHome ? "Home" : "Explorar"}</span>
+          <h1>{isHome ? "Workbench" : "Mapa do ecossistema"}</h1>
+          <p className="vf-lede">{isHome ? "O que precisa de atenção agora e por onde continuar." : "Cada forma é um tipo de entidade: hexágono MCP, cilindro alvo, losango capability, estrela agente. Selecione para inspecionar."}</p>
         </div>
         <div className="vf-hero-meta">
           {gov && (
@@ -138,6 +141,7 @@ export function MapPage({
         </div>
       </header>
 
+      {isHome && (<>
       <div className="vf-kpis" role="list" aria-label="Indicadores">
         <div role="listitem">
           <KpiCard icon={<Boxes size={20} />} label="Servidores MCP" value={loaded ? integrations.length : "—"} hint={loaded ? `${active} conectado(s)` : "carregando"} onClick={() => onNavigate("integrations")} />
@@ -159,7 +163,8 @@ export function MapPage({
         </StateView>
       )}
 
-      {!loaded ? (
+      </>)}
+      {!isHome && (!loaded ? (
         <StateView kind="loading" title="Carregando integrações e credenciais…" />
       ) : (
         <div className={`vf-map-layout${node ? " has-inspector" : ""}`}>
@@ -181,13 +186,26 @@ export function MapPage({
             />
           ) : null}
         </div>
+      ))}
+      {isHome && loaded && integrations.length > 0 && (
+        <section className="vf-home-recent" aria-label="Atividade recente">
+          <h2>Atividade recente</h2>
+          {events.length === 0 ? <p className="vf-lede">Nenhum evento registrado nesta sessão.</p> : (
+            <ul>
+              {events.slice(-6).reverse().map((e, i) => (
+                <li key={i}><span aria-hidden="true">{/^(ok|success|2\d\d)$/i.test(e.status) ? "●" : "▲"}</span> {new Date(e.time).toLocaleTimeString("pt-BR")} · {e.source} · {e.operation} · {e.status}</li>
+              ))}
+            </ul>
+          )}
+          <button type="button" className="vf-btn is-primary" onClick={() => onNavigate("home")}>Abrir Mapa do ecossistema</button>
+        </section>
       )}
       {loaded && integrations.length === 0 && (
         <StateView kind="empty" title="Nenhuma integração cadastrada" action={<button type="button" className="vf-btn is-primary" onClick={() => onNavigate("catalog")}>Adicionar integração</button>}>
           O mapa ganha servidores MCP, tools e capabilities conforme você integra e homologa.
         </StateView>
       )}
-      <NextActions authenticated={authenticated} integrations={profiles.length} onNavigate={onNavigate} onLogin={onLogin} />
+      {isHome && <NextActions authenticated={authenticated} integrations={profiles.length} onNavigate={onNavigate} onLogin={onLogin} />}
       {json && <JsonDialog title={json.title} subtitle={json.subtitle} value={json.value} onClose={() => setJson(undefined)} />}
     </div>
   );

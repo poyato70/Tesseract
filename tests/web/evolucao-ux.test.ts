@@ -12,7 +12,7 @@ import { nextActions } from "../../src/web/shell/NextActions.js";
 import { migrateLegacyPalette, LEGACY_PALETTE_KEY } from "../../src/web/shell/palette.js";
 import { shouldShowOpening } from "../../src/web/ds/Opening.js";
 import { classifyError } from "../../src/web/ds/index.js";
-import { areas, formatPath, parsePath, pages } from "../../src/web/shell/routes.js";
+import { areas, modules, formatPath, parsePath, pages } from "../../src/web/shell/routes.js";
 import { menu } from "../../src/web/shell/Sidebar.js";
 
 const mem = (init: Record<string, string> = {}) => {
@@ -68,10 +68,10 @@ describe("UX-08 / missão 24 rotas por intenção", () => {
     expect(parsePath("/workspace/centro-operacional").page).toBe("overview");
   });
   it("todo item do menu aponta para uma página existente e toda página navegável está no menu", () => {
-    const inMenu = new Set(menu.flatMap((g) => (g.items || []).map((i) => i.id)));
+    const inMenu = new Set(menu.flatMap((g) => (g.items ? g.items.filter((i) => !i.heading).map((i) => i.id) : [g.id])));
     for (const id of inMenu) expect(pages[id], id).toBeDefined();
     for (const id of Object.keys(pages)) if (!["integration-new", "help"].includes(id)) expect(inMenu.has(id), id).toBe(true);
-    expect(menu.map((g) => g.label)).toEqual(areas);
+    expect(menu.map((g) => g.label)).toEqual(modules);
   });
   it("aliases antigos resolvem para as páginas novas", () => {
     expect(parsePath("/finops/custos").page).toBe("costs");
@@ -79,7 +79,8 @@ describe("UX-08 / missão 24 rotas por intenção", () => {
     const id = "8a0c15d5-4d6e-483a-8691-a222836d12e0";
     expect(parsePath(`/integracoes/${id}/testar`)).toMatchObject({ page: "integration", connectionId: id, tab: "testar" });
     expect(formatPath({ page: "integration", connectionId: id } as any)).toBe(`/engenharia/integracoes/${id}`);
-    expect(parsePath("/rota-inexistente").page).toBe("home");
+    expect(parsePath("/rota-inexistente").page).toBe("start");
+    expect(parsePath("/mapa").page).toBe("home");
   });
 });
 

@@ -16,6 +16,7 @@ export type Route =
   | { page: string; connectionId?: undefined; tab?: undefined };
 
 export type Area =
+  | "Home"
   | "Mapa"
   | "Discovery Board"
   | "Conexões & Inspector"
@@ -26,11 +27,28 @@ export type Area =
   | "Conhecimento"
   | "Configurações";
 
+/** Módulos do menu (D1): agrupam as áreas funcionais. Breadcrumb: Home › Módulo › Funcionalidade. */
+export type Module = "Home" | "Explorar" | "Construir" | "Governar" | "Configurações";
+export const modules: Module[] = ["Home", "Explorar", "Construir", "Governar", "Configurações"];
+export const moduleOfArea: Record<Area, Module> = {
+  Home: "Home",
+  Mapa: "Explorar",
+  "Discovery Board": "Explorar",
+  "FinOps Explorer": "Explorar",
+  "Conexões & Inspector": "Construir",
+  Capabilities: "Construir",
+  Experimentos: "Construir",
+  Governança: "Governar",
+  Conhecimento: "Governar",
+  Configurações: "Configurações",
+};
+
 /** Ordem de exibição das áreas (sidebar, testes e documentação). */
-export const areas: Area[] = ["Mapa", "Discovery Board", "Conexões & Inspector", "FinOps Explorer", "Experimentos", "Capabilities", "Governança", "Conhecimento", "Configurações"];
+export const areas: Area[] = ["Home", "Mapa", "Discovery Board", "Conexões & Inspector", "FinOps Explorer", "Experimentos", "Capabilities", "Governança", "Conhecimento", "Configurações"];
 
 export const pages: Record<string, { path: string; title: string; section: Area; keywords?: string }> = {
-  home: { path: "/", title: "Mapa do ecossistema", section: "Mapa", keywords: "inicio flowchart grafo relacoes mapa proximas acoes" },
+  start: { path: "/", title: "Home", section: "Home", keywords: "inicio orientacao atencao recentes" },
+  home: { path: "/mapa", title: "Mapa do ecossistema", section: "Mapa", keywords: "flowchart grafo relacoes mapa ecossistema explorer" },
   overview: { path: "/workspace/centro-operacional", title: "Centro operacional", section: "Mapa", keywords: "visao geral painel topologia recentes" },
 
   "discovery-board": { path: "/discovery", title: "Discovery Board", section: "Discovery Board", keywords: "oportunidades hipotese evidencia experimento decisao" },
@@ -104,7 +122,6 @@ export const legacyPaths: Record<string, string> = {
   "/operacao/observabilidade": "new_features_ux",
   "/ajuda": "help",
   "/new_features_ux": "new_features_ux",
-  "/mapa": "home",
   "/discovery-board": "discovery-board",
 };
 
@@ -112,7 +129,7 @@ const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const tabs: IntegrationTab[] = ["visao", "testar", "configuracao", "atividade"];
 
 export function normalizePage(id: string) {
-  return legacyIds[id] || (pages[id] ? id : "home");
+  return legacyIds[id] || (pages[id] ? id : "start");
 }
 
 export function parsePath(rawPath: string): Route {
@@ -133,7 +150,7 @@ export function parsePath(rawPath: string): Route {
   }
   if (legacyPaths[path]) return { page: legacyPaths[path] };
   const match = Object.entries(pages).find(([, p]) => p.path === path);
-  return { page: match ? match[0] : "home" };
+  return { page: match ? match[0] : "start" };
 }
 
 export function formatPath(route: Route): string {

@@ -39,7 +39,7 @@ describe("rotas do rebuild", () => {
     expect(parsePath(`/integracoes/${id}/configuracao`)).toMatchObject({ tab: "configuracao" });
     expect(parsePath("/integracoes/catalogo")).toEqual({ page: "catalog" });
     expect(parsePath("/finops/custos/")).toEqual({ page: "costs" });
-    expect(parsePath("/qualquer")).toEqual({ page: "home" });
+    expect(parsePath("/qualquer")).toEqual({ page: "start" });
   });
   it("traduz ids antigos emitidos pelas páginas reaproveitadas", () => {
     expect(normalizePage("mcps")).toBe("integrations");

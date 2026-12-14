@@ -12,6 +12,7 @@ import {
   Layers,
   LayoutGrid,
   Network,
+  Home,
   Settings,
   ShieldCheck,
 
@@ -30,7 +31,7 @@ import {
 } from "lucide-react";
 import { APP_VERSION } from "../../shared/version.js";
 
-type Item = { id: string; label: string };
+type Item = { id: string; label: string; heading?: boolean };
 type Group = { id: string; label: string; Icon: typeof LayoutDashboard; items?: Item[]; first?: string };
 
 /**
@@ -39,20 +40,12 @@ type Group = { id: string; label: string; Icon: typeof LayoutDashboard; items?: 
  * acesso previsível a todas as páginas da 2.2 (nenhuma foi removida).
  */
 export const menu: Group[] = [
-  { id: "g-map", label: "Mapa", Icon: Network, first: "home", items: [
+  { id: "start", label: "Home", Icon: Home },
+  { id: "g-explore", label: "Explorar", Icon: Network, first: "home", items: [
+      { id: "h-map", label: "Mapa", heading: true },
       { id: "home", label: "Mapa do ecossistema" },
       { id: "overview", label: "Centro operacional" },
-    ] },
-  { id: "g-discovery", label: "Discovery Board", Icon: LayoutGrid, first: "discovery-board", items: [
-      { id: "discovery-board", label: "Oportunidades e decisões" },
-      { id: "investigations", label: "Investigações" },
-    ] },
-  { id: "g-connections", label: "Conexões & Inspector", Icon: Plug, first: "integrations", items: [
-      { id: "integrations", label: "Integrações e MCPs" },
-      { id: "catalog", label: "Adicionar integração" },
-      { id: "accesses", label: "Credenciais" },
-    ] },
-  { id: "g-explorer", label: "FinOps Explorer", Icon: BarChart3, first: "explorer", items: [
+      { id: "h-explorer", label: "FinOps Explorer", heading: true },
       { id: "explorer", label: "Explorer" },
       { id: "costs", label: "Custos" },
       { id: "forecast", label: "Previsão" },
@@ -63,22 +56,29 @@ export const menu: Group[] = [
       { id: "hubs", label: "FinOps Hub" },
       { id: "tag-costs", label: "Custos por tag" },
       { id: "finops-correlation", label: "Correlação MCP" },
+      { id: "allocation", label: "Alocação de custos" },
+      { id: "h-discovery", label: "Discovery Board", heading: true },
+      { id: "discovery-board", label: "Oportunidades e decisões" },
+      { id: "investigations", label: "Investigações" },
     ] },
-  { id: "g-experiments", label: "Experimentos", Icon: FlaskConical, first: "api-lab", items: [
+  { id: "g-build", label: "Construir", Icon: Plug, first: "integrations", items: [
+      { id: "h-connections", label: "Conexões & Inspector", heading: true },
+      { id: "integrations", label: "Integrações e MCPs" },
+      { id: "catalog", label: "Adicionar integração" },
+      { id: "accesses", label: "Credenciais" },
+      { id: "h-capabilities", label: "Capabilities", heading: true },
+      { id: "capabilities", label: "Catálogo e composição" },
+      { id: "agents", label: "Agentes" },
+      { id: "h-experiments", label: "Experimentos", heading: true },
       { id: "api-lab", label: "Laboratório de APIs" },
       { id: "agent-lab", label: "Avaliação de agentes" },
     ] },
-  { id: "g-capabilities", label: "Capabilities", Icon: Layers, first: "capabilities", items: [
-      { id: "capabilities", label: "Catálogo e composição" },
-      { id: "allocation", label: "Cost Allocation Advisor" },
-      { id: "agents", label: "Agentes" },
-    ] },
-  { id: "g-governance", label: "Governança", Icon: ShieldCheck, first: "governance", items: [
+  { id: "g-govern", label: "Governar", Icon: ShieldCheck, first: "governance", items: [
+      { id: "h-governance", label: "Governança", heading: true },
       { id: "governance", label: "Homologação e revogação" },
       { id: "diagnostics", label: "Atividade e auditoria" },
       { id: "new_features_ux", label: "Observabilidade" },
-    ] },
-  { id: "g-knowledge", label: "Conhecimento", Icon: BookOpen, first: "knowledge", items: [
+      { id: "h-knowledge", label: "Conhecimento", heading: true },
       { id: "knowledge", label: "Artefatos e skills" },
       { id: "chat", label: "Assistente (opcional)" },
       { id: "help", label: "Guia" },
@@ -184,7 +184,7 @@ export function Sidebar({
               href="/"
               onClick={(e) => {
                 e.preventDefault();
-                go("home");
+                go("start");
               }}
             >
               <span className="sb-orb">
@@ -245,13 +245,17 @@ export function Sidebar({
                   </button>
                   {g.items && expanded && (
                     <ul className="sb-children">
-                      {g.items.map((i) => (
+                      {g.items.map((i) =>
+                        i.heading ? (
+                          <li key={i.id} className="sb-subhead" aria-hidden="true">{i.label}</li>
+                        ) : (
                         <li key={i.id}>
                           <button type="button" className={page === i.id ? "is-current" : ""} aria-current={page === i.id ? "page" : undefined} onClick={() => go(i.id)}>
                             {i.label}
                           </button>
                         </li>
-                      ))}
+                        ),
+                      )}
                       {g.id === "g-engineering" && recent && (
                         <li>
                           <button type="button" className={`sb-recent${recent.active ? " is-current" : ""}`} aria-current={recent.active ? "page" : undefined} onClick={() => {
