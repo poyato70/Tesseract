@@ -48,6 +48,7 @@ import { Governance } from "./pages/Governance.js";
 import { AiSettings } from "./pages/AiSettings.js";
 import { DesignSystem } from "./pages/DesignSystem.js";
 import { Opening } from "./ds/Opening.js";
+import { applyTheme, readThemePreference, watchSystemTheme } from "./lib/theme.js";
 import { LoadingBlock } from "./ds/index.js";
 import { MapPage, type GovIntent } from "./visual/MapPage.js";
 import { DiscoveryBoard } from "./visual/DiscoveryBoard.js";
@@ -106,6 +107,9 @@ export function App() {
   // Tema escuro estável (preferência do produto); as páginas legadas leem os tokens.
   useEffect(() => {
     document.documentElement.dataset.theme = "dark";
+    // Aparência (ADR-010): Claro, Noturno ou Automático.
+    applyTheme(readThemePreference());
+    return watchSystemTheme();
   }, []);
 
   // ---------- navegação ----------

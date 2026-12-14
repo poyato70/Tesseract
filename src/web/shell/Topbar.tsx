@@ -1,5 +1,6 @@
 import { subscribeActivity } from "../activity.js";
 import { TesseractLoader } from "../flow/TesseractLoader.js";
+import { readThemePreference, saveThemePreference, type ThemePreference } from "../lib/theme.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Bell, ChevronRight, Search, ShieldCheck } from "lucide-react";
 import "./palette.js";
@@ -141,6 +142,7 @@ export function Topbar({
       </div>
 
       <div className="tb-right">
+        <ThemeSelect />
         {busy ? (
           <span className="tb-activity" aria-live="polite">
             <TesseractLoader size={20} label={busy > 1 ? `${busy} execuções` : "Executando"} />
@@ -160,5 +162,25 @@ export function Topbar({
         </button>
       </div>
     </header>
+  );
+}
+
+function ThemeSelect() {
+  const [pref, setPref] = useState<ThemePreference>(() => readThemePreference());
+  return (
+    <select
+      className="tb-theme"
+      aria-label="Aparência"
+      value={pref}
+      onChange={(e) => {
+        const next = e.target.value as ThemePreference;
+        setPref(next);
+        saveThemePreference(next);
+      }}
+    >
+      <option value="auto">Automático</option>
+      <option value="light">Claro</option>
+      <option value="dark">Noturno</option>
+    </select>
   );
 }

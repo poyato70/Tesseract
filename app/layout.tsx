@@ -8,13 +8,18 @@ import "../src/web/styles-v2.css";
 import "../src/web/design/tokens.css";
 import "../src/web/design/components.css";
 import "../src/web/design/visual-first.css";
+import "../src/web/design/theme-obsidian.css";
+import { themeBootScript } from "../src/web/lib/theme";
 export const metadata = {
   title: "TESSERACT · Financial Intelligence",
   description: "Centro de inteligência financeira e IA",
 };
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="pt-BR" data-theme="dark" suppressHydrationWarning>
+    <html lang="pt-BR" data-theme="dark" data-appearance="light" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
+      </head>
       <body>{children}</body>
     </html>
   );

@@ -1,0 +1,94 @@
+/*
+ * Tema Noturno — Obsidian Workbench (ADR-010). Ativo em html[data-appearance="dark"].
+ * Só redefine tokens semânticos; o tema Claro (ADR-007) continua em tokens.css.
+ * Rollback: remover esta folha (ou fixar data-appearance="light").
+ */
+html[data-appearance="dark"] {
+  color-scheme: dark;
+  --ds-surface: #080b10;
+  --ds-surface-raised: #101620;
+  --ds-surface-sunken: #0c1118;
+  --ds-surface-overlay: #171f2b;
+  --ds-line: #273343;
+  --ds-line-strong: #3b4a5e;
+
+  --ds-text: #e6edf5;
+  --ds-text-secondary: #94a3b8;
+  --ds-text-tertiary: #8b9ab0;
+  --ds-text-on-accent: #04281a;
+
+  --ds-accent: #34d399;
+  --ds-accent-hover: #6ee7b7;
+  --ds-accent-soft: rgba(52, 211, 153, 0.14);
+  --ds-focus: #38bdf8;
+  --ds-mint: #1f6b4f;
+  --ds-mint-soft: #12261f;
+  --ds-mint-strong: #34d399;
+  --ds-on-mint: #e6fff4;
+
+  --ds-success: #34d399;
+  --ds-success-soft: rgba(52, 211, 153, 0.14);
+  --ds-warning: #fbbf24;
+  --ds-warning-soft: rgba(251, 191, 36, 0.14);
+  --ds-danger: #f87171;
+  --ds-danger-soft: rgba(248, 113, 113, 0.14);
+  --ds-running: #fb923c;
+  --ds-running-soft: rgba(251, 146, 60, 0.14);
+  --ds-info: #38bdf8;
+  --ds-info-soft: rgba(56, 189, 248, 0.14);
+  --ds-synthetic: #a78bfa;
+  --ds-synthetic-soft: rgba(167, 139, 250, 0.14);
+
+  /* sem neumorfismo no Noturno: elevação por superfície + borda */
+  --ds-elev-1: 0 0 0 1px #273343;
+  --ds-elev-2: 0 0 0 1px #273343, 0 8px 24px rgba(0, 0, 0, 0.35);
+  --ds-elev-3: 0 0 0 1px #3b4a5e, 0 16px 40px rgba(0, 0, 0, 0.45);
+  --ds-inset: inset 0 0 0 1px #273343;
+  --nm-out-sm: 0 0 0 1px #273343;
+}
+html[data-appearance="dark"] * {
+  scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+}
+html[data-appearance="dark"] ::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+}
+/* Folhas legadas com cor fixa: superfícies e textos mais visíveis passam a usar tokens. */
+html[data-appearance="dark"] :where(body, main, .lx-main, .lx-shell, .lx-content, .lx-page) {
+  background-color: var(--ds-surface);
+  color: var(--ds-text);
+}
+html[data-appearance="dark"] :where(.lx-panel, .lx-card, .ds-card, .tb, .tb-search, .tb-chip, .tb-session, .tb-icon, .sb, .sidebar, .lx-sidebar, .map-node, .vf-card, .mcp-card, .lx-footer, dialog, .ds-dialog, .if-card) {
+  background-color: var(--ds-surface-raised);
+  color: var(--ds-text);
+  border-color: var(--ds-line);
+}
+html[data-appearance="dark"] :where(input, select, textarea) {
+  background-color: var(--ds-surface-sunken);
+  color: var(--ds-text);
+  border-color: var(--ds-line-strong);
+}
+html[data-appearance="dark"] :where(table) :where(th, td) {
+  border-color: var(--ds-line);
+}
+html[data-appearance="dark"] img.tess-raster {
+  filter: none;
+}
+
+/* Seletor de aparência (Topbar) */
+.tb-theme {
+  height: 32px;
+  border-radius: var(--ds-radius-pill);
+  border: 1px solid var(--ds-line-strong);
+  background: var(--ds-surface-raised);
+  color: var(--ds-text);
+  padding: 0 10px;
+  font: inherit;
+  font-size: var(--ds-text-sm);
+}
+.tb-theme { flex: none; width: auto; }
+html[data-appearance="dark"] :where(h1, h2, h3, h4, h5, h6, legend, summary) {
+  color: var(--ds-text);
+}
+html[data-appearance="dark"] :where(a, .if-link) {
+  color: var(--ds-info);
+}
