@@ -1,3 +1,4 @@
+import { LOCAL_SOURCE } from "../shared/diagnostic-source.js";
 import { isIndependentPreset } from "../shared/mcp-catalog.js";
 import { azureAiUsageQuery, normalizeAzureAiUsage } from "./azure/ai-usage.js";
 import { ForecastService } from "./forecast/service.js";
@@ -195,7 +196,7 @@ export async function buildApp(deps: AppDeps = {}) {
     )
       diagnostics.record(sid, {
         requestId: String(req.id),
-        source: "Aplicação local",
+        source: LOCAL_SOURCE,
         operation: req.method + " " + path,
         status: String(reply.statusCode),
         detail:
@@ -309,7 +310,7 @@ export async function buildApp(deps: AppDeps = {}) {
     diagnostics.clear(session(req).id);
     return { ok: true };
   });
-  app.get("/api/health", async () => ({ ok: true, app: "Tesseract 2.0", version: APP_VERSION }));
+  app.get("/api/health", async () => ({ ok: true, app: "Tesseract", version: APP_VERSION }));
   // About: somente leitura, sem segredos (SPEC-UX §9).
   app.get("/api/about", async () => aboutInfo());
   app.get("/api/bootstrap", async (req, reply) => {

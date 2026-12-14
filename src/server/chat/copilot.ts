@@ -44,7 +44,7 @@ export class CopilotChat {
     if (this.client) return this.client;
     if (!this.starting)
       this.starting = (async () => {
-        const cwd = join(tmpdir(), "azure-cost-local-empty");
+        const cwd = join(tmpdir(), "tesseract-empty");
         await mkdir(cwd, { recursive: true });
         const client = new CopilotClient({
           mode: "empty",

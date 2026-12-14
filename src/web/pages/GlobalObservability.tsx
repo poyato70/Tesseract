@@ -1,3 +1,4 @@
+import { isLocalSource } from "../../shared/diagnostic-source.js";
 import { TesseractLoader } from "../flow/TesseractLoader.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Activity, AlertTriangle, Check, CircleHelp, Minus, Plus, RefreshCw, Server, Waypoints } from "lucide-react";
@@ -126,7 +127,7 @@ export function GlobalObservability() {
   }, [snapshot, lastDiagnostic, clock]);
   const activeNode = nodes.find((node) => node.id === selected)!;
   const diagnostics = (snapshot.diagnostics || []).filter((item) =>
-    !(/^GET\s/.test(item.operation) && /^2\d\d$/.test(item.status) && item.source === "Aplicação local"),
+    !(/^GET\s/.test(item.operation) && /^2\d\d$/.test(item.status) && isLocalSource(item.source)),
   );
   const flows = snapshot.flows || [];
 

@@ -133,7 +133,7 @@ switch ($Action) {
         if ($ownedProcess -and $ownedProcess.unverified) { throw "O PID $($metadata.pid) existe, mas o Windows não permitiu verificar sua linha de comando. Nenhum processo foi alterado; consulte o administrador." }
         if ($metadata -and $ownedProcess) {
             $health = Get-HttpHealth ([int]$metadata.port)
-            if ($health -and $health.ok -eq $true -and $health.app -eq 'Tesseract 2.0') {
+            if ($health -and $health.ok -eq $true -and $health.app -like 'Tesseract*') {
                 Write-Output "Processo: ativo e pertencente a este checkout (PID $($metadata.pid))."
                 Write-Output "HTTP/health: http://127.0.0.1:$($metadata.port)/api/health respondeu."
             } else {
@@ -162,7 +162,7 @@ switch ($Action) {
         if ($metadata -and $ownedProcess) {
             if ([int]$metadata.port -ne $Port) { throw "Este checkout já possui serviço ativo na porta $($metadata.port), PID $($metadata.pid). Use .\stop.ps1 -Port $($metadata.port) antes de mudar a porta." }
             $health = Get-HttpHealth $Port
-            if ($health -and $health.ok -eq $true -and $health.app -eq 'Tesseract 2.0') {
+            if ($health -and $health.ok -eq $true -and $health.app -like 'Tesseract*') {
                 Write-Output "Tesseract já está ativo nesta instalação (PID $($metadata.pid)) em http://127.0.0.1:$Port."
                 return
             }
@@ -176,7 +176,7 @@ switch ($Action) {
         if ($listenerPid) {
             $health = Get-HttpHealth $Port
             $listener = Get-CimInstance Win32_Process -Filter "ProcessId=$listenerPid" -ErrorAction SilentlyContinue
-            if ($health -and $health.ok -eq $true -and $health.app -eq 'Tesseract 2.0') {
+            if ($health -and $health.ok -eq $true -and $health.app -like 'Tesseract*') {
                 throw "A porta $Port já responde como Tesseract 2.0, mas o processo não pertence a este checkout (PID $listenerPid). Nada foi iniciado nem encerrado. Use status.ps1 para verificar a outra instalação."
             }
             throw "A porta 127.0.0.1:$Port está ocupada por outro processo (PID $listenerPid, $($listener.Name)). Nada foi iniciado. Escolha outra porta com .\start.ps1 -Port <1024-65535> ou encerre o processo identificado."
@@ -214,8 +214,8 @@ switch ($Action) {
                 throw "O processo encerrou durante a inicialização (código $($process.ExitCode)). Consulte $StderrLog. Verifique também se a porta escolhida estava livre."
             }
             $health = Get-HttpHealth $Port
-            if ($health -and $health.ok -eq $true -and $health.app -eq 'Tesseract 2.0') {
-                Write-Output "Tesseract iniciado em http://127.0.0.1:$Port (PID $($process.Id))."
+            if ($health -and $health.ok -eq $true -and $health.app -like 'Tesseract*') {
+                Write-Output "Tesseract $($health.version) iniciado em http://127.0.0.1:$Port (PID $($process.Id))."
                 Write-Output "Health check: aprovado em até $StartupTimeoutSeconds s. Logs: $LogDirectory"
                 return
             }

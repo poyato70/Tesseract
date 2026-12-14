@@ -2,6 +2,7 @@
  * Topologia operacional: quem está ligado a quem neste Tesseract e o que
  * aconteceu há pouco. Tudo vem do cadastro e do diagnóstico da sessão.
  */
+import { isLocalSource } from "../../shared/diagnostic-source.js";
 import type { DiagnosticEvent } from "../../server/diagnostics/service.js";
 import type { PublicAccessProfile } from "../../shared/connections.js";
 import {
@@ -172,7 +173,7 @@ export function buildOperational(ctx: OpContext) {
     const idEdge = edges.find((e) => e.to === source && e.from === "hub");
     if (idEdge && pulse && !idEdge.pulse) idEdge.pulse = pulse === "error" ? "recent" : pulse;
   });
-  const apiEvents = events.filter((e) => e.source === "Aplicação local" && /^(GET|POST) \/api\/(costs|forecast|budgets|benefits|tags|ai-usage|hubs|azure)/.test(e.operation));
+  const apiEvents = events.filter((e) => isLocalSource(e.source) && /^(GET|POST) \/api\/(costs|forecast|budgets|benefits|tags|ai-usage|hubs|azure)/.test(e.operation));
   const lastApi = apiEvents.length ? apiEvents.reduce((m, e) => (e.time > m.time ? e : m)) : undefined;
   const apiFailed = !!lastApi && /^[45]/.test(lastApi.status);
   nodes.push({
@@ -219,7 +220,7 @@ export function buildOperational(ctx: OpContext) {
 /** Eventos por minuto, do mais antigo ao mais recente. */
 /** Leituras automáticas da própria interface (polling): não são atividade. */
 export function isBackgroundRead(e: DiagnosticEvent) {
-  return e.source === "Aplicação local" && /^GET /.test(e.operation);
+  return isLocalSource(e.source) && /^GET /.test(e.operation);
 }
 
 /**

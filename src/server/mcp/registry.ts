@@ -1,4 +1,5 @@
 import { validArmScope } from "./arm-policy.js";
+import { APP_VERSION } from "../../shared/version.js";
 import { advisorTypeTexts, recommendationTypeIds, toolPayloads, type AdvisorTypeText } from "../../shared/advisor-i18n.js";
 import { readCatalog } from "./catalog.js";
 import { sanitizeEvidence } from "../multicloud/sanitize.js";
@@ -383,7 +384,7 @@ export class McpRegistry {
       ctx.signal.removeEventListener("abort", abortParent);
     };
     if (ctx.signal.aborted) controller.abort();
-    const client = new Client({ name: "azure-cost-local", version: "0.5.1" });
+    const client = new Client({ name: "tesseract", version: APP_VERSION });
     let transport;
     try {
       if (p.transport === "http") {
