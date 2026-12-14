@@ -108,7 +108,8 @@ export type MapEdge = {
   to: string;
   kind: "auth" | "data" | "governs" | "exposes" | "consumes" | "session";
   label: string;
-  live?: "run" | "error";
+  /** Atividade observada: run = agora (≤20 s), recent = nos últimos 15 min, error = última execução falhou. */
+  live?: "run" | "recent" | "error";
 };
 
 export type EcosystemInput = {
@@ -242,7 +243,7 @@ export function buildEcosystem(input: EcosystemInput) {
     entry.from.push(p.id);
     targets.set(key, entry);
     const age = exec ? now - Date.parse(exec.at) : Infinity;
-    edges.push({ id: `data:${p.id}`, from: `mcp:${p.id}`, to: key, kind: "data", label: "consulta", live: age <= RECENT_MS ? (exec?.failed ? "error" : age <= RUN_MS ? "run" : undefined) : undefined });
+    edges.push({ id: `data:${p.id}`, from: `mcp:${p.id}`, to: key, kind: "data", label: "consulta", live: age <= RECENT_MS ? (exec?.failed ? "error" : age <= RUN_MS ? "run" : "recent") : undefined });
   }
 
   // ---- coluna 2: fontes de dados
@@ -354,11 +355,11 @@ export function matches(n: MapNode, q: string) {
 }
 
 /** Posições: colunas fixas, alturas por tipo, colunas longas recolhidas além de `cap`. */
-export const NODE_W = 180;
-export const COL_GAP = 120;
+export const NODE_W = 160;
+export const COL_GAP = 72;
 /** Nó geométrico (SPEC-UX §6): forma, nome em até 2 linhas e um indicador. Detalhes vão ao inspetor. */
 export function nodeHeight(_n: MapNode) {
-  return 124;
+  return 116;
 }
 export function layout(nodes: MapNode[], opts: { cap?: number; expanded?: Set<number> } = {}) {
   const cap = opts.cap ?? 12;
@@ -373,7 +374,7 @@ export function layout(nodes: MapNode[], opts: { cap?: number; expanded?: Set<nu
     for (const n of shown) {
       const h = nodeHeight(n);
       pos.set(n.id, { x: 24 + col * (NODE_W + COL_GAP), y, h });
-      y += h + 16;
+      y += h + 8;
     }
     if (hidden.get(col)) y += 48;
     height = Math.max(height, y);

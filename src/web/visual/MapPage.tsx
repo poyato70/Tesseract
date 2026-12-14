@@ -4,16 +4,17 @@
  * carregados pelo shell + GET /api/governance (descobertas e capabilities).
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { AlertTriangle, Boxes, Layers, RefreshCw, Wrench } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import type { DiagnosticEvent } from "../../server/diagnostics/service.js";
 import type { PublicAccessProfile, PublicAgent } from "../../shared/connections.js";
 import { manageRequest } from "../api.js";
 import type { IntegrationProfile } from "../integrations/model.js";
-import { NextActions } from "../shell/NextActions.js";
+import { HomeView } from "../shell/HomeView.js";
+import { HelpTip, Tip } from "../ds/Tip.js";
 import { buildEcosystem, recentFailures, type GovCandidate, type GovSnapshot, type MapNode } from "./ecosystem-model.js";
 import { EcosystemMap } from "./EcosystemMap.js";
 import { EntityInspector, type InspectorActions } from "./EntityInspector.js";
-import { JsonDialog, KpiCard, StateView } from "./primitives.js";
+import { JsonDialog, StateView } from "./primitives.js";
 
 export type GovIntent = { connectionId?: string; candidateId?: string };
 
@@ -124,54 +125,64 @@ export function MapPage({
     openCandidate: (id) => onGovernance({ candidateId: id }),
   };
 
+  const refreshTip = gov
+    ? staleMin >= 10
+      ? `Dados de governança de ${staleMin} min atrás. Clique para atualizar.`
+      : `Governança atualizada às ${new Date(gov.at).toLocaleTimeString("pt-BR")}.`
+    : govError
+      ? "Governança indisponível nesta sessão."
+      : "Carregando governança…";
+  const refresh = (
+    <Tip text={refreshTip}>
+      <button type="button" className={`vf-chip${staleMin >= 10 ? " is-stale" : ""}`} onClick={load} aria-label="Atualizar">
+        <RefreshCw size={14} aria-hidden="true" />
+      </button>
+    </Tip>
+  );
+
+  if (isHome)
+    return (
+      <HomeView
+        loaded={loaded}
+        authenticated={authenticated}
+        integrations={integrations.length}
+        active={active}
+        approved={approved}
+        capabilities={gov ? gov.candidates.length : undefined}
+        snapshots={gov?.snapshots.length ?? 0}
+        candidates={gov?.candidates ?? []}
+        govBlocked={!!govError}
+        failing={failing}
+        events={events}
+        refresh={refresh}
+        onNavigate={onNavigate}
+        onLogin={onLogin}
+      />
+    );
+
   return (
     <div className="vf-page">
-      <header className="vf-hero">
-        <div>
-          <span className="vf-eyebrow">{isHome ? "Home" : "Explorar"}</span>
-          <h1>{isHome ? "Workbench" : "Mapa do ecossistema"}</h1>
-          <p className="vf-lede">{isHome ? "O que precisa de atenção agora e por onde continuar." : "Cada forma é um tipo de entidade: hexágono MCP, cilindro alvo, losango capability, estrela agente. Selecione para inspecionar."}</p>
-        </div>
-        <div className="vf-hero-meta">
-          {gov && (
-            <span className={`vf-fresh${staleMin >= 10 ? " is-stale" : ""}`} title="Descobertas e capabilities">
-              {staleMin >= 10 ? `Dados de governança de ${staleMin} min atrás` : `Governança atualizada às ${new Date(gov.at).toLocaleTimeString("pt-BR")}`}
-            </span>
-          )}
-          <button type="button" className="vf-chip" onClick={load}>
-            <RefreshCw size={14} aria-hidden="true" /> Atualizar
-          </button>
-        </div>
-      </header>
-
-      {isHome && (<>
-      <div className="vf-kpis" role="list" aria-label="Indicadores">
-        <div role="listitem">
-          <KpiCard icon={<Boxes size={20} />} label="Servidores MCP" value={loaded ? integrations.length : "—"} hint={loaded ? `${active} conectado(s)` : "carregando"} onClick={() => onNavigate("integrations")} />
-        </div>
-        <div role="listitem">
-          <KpiCard icon={<Wrench size={20} />} label="Tools aprovadas" value={loaded ? approved : "—"} hint="somente leitura" />
-        </div>
-        <div role="listitem">
-          <KpiCard icon={<Layers size={20} />} label="Capabilities governadas" value={gov ? gov.candidates.length : "—"} hint={gov ? `${gov.snapshots.length} descoberta(s)` : govError ? "indisponível" : "carregando"} onClick={() => onNavigate("discovery-board")} />
-        </div>
-        <div role="listitem">
-          <KpiCard icon={<AlertTriangle size={20} />} label="Falhas (15 min)" value={failing} tone={failing ? "error" : "ok"} hint={failing ? "integração(ões) com falha" : "sem falhas recentes"} onClick={() => onNavigate("diagnostics")} />
-        </div>
-      </div>
+      <h1 className="sr-only">Mapa do ecossistema</h1>
 
       {govError && (
-        <StateView kind={govError.status === 401 || govError.status === 403 ? "no-permission" : "error"} title={govError.status === 401 || govError.status === 403 ? "Sem permissão para ler a governança nesta sessão" : "Não foi possível carregar descobertas e capabilities"} action={<button type="button" className="vf-chip" onClick={load}>Tentar de novo</button>}>
-          O mapa mostra o cadastro local; capabilities e tools descobertas ficam ocultas até a leitura funcionar.
-        </StateView>
+        <p className="vf-inline-warn" role="status">
+          <span aria-hidden="true">▲</span> {govError.status === 401 || govError.status === 403 ? "Sem permissão para ler a governança: capacidades e ferramentas descobertas ficam ocultas." : "Governança indisponível: o mapa mostra só o cadastro local."}
+          <button type="button" className="vf-chip" onClick={load}>Tentar de novo</button>
+        </p>
       )}
 
-      </>)}
-      {!isHome && (!loaded ? (
+      {!loaded ? (
         <StateView kind="loading" title="Carregando integrações e credenciais…" />
       ) : (
         <div className={`vf-map-layout${node ? " has-inspector" : ""}`}>
-          <EcosystemMap nodes={model.nodes} edges={model.edges} selected={selected} onSelect={setSelected} onCreateTool={createTool} onViewJson={viewJson} />
+          <EcosystemMap
+            extra={
+              <>
+                <HelpTip label="Como ler o mapa" text="Cada forma é um tipo: hexágono = servidor MCP, cilindro = fonte de dados, losango = capacidade, estrela = agente, escudo = identidade. Linhas tracejadas em movimento indicam a direção do fluxo; partículas e brilho indicam atividade real observada nesta sessão." />
+                {refresh}
+              </>
+            }
+            nodes={model.nodes} edges={model.edges} selected={selected} onSelect={setSelected} onCreateTool={createTool} onViewJson={viewJson} />
           {node ? (
             <EntityInspector
               node={node}
@@ -189,26 +200,12 @@ export function MapPage({
             />
           ) : null}
         </div>
-      ))}
-      {isHome && loaded && integrations.length > 0 && (
-        <section className="vf-home-recent" aria-label="Atividade recente">
-          <h2>Atividade recente</h2>
-          {events.length === 0 ? <p className="vf-lede">Nenhum evento registrado nesta sessão.</p> : (
-            <ul>
-              {events.slice(-6).reverse().map((e, i) => (
-                <li key={i}><span aria-hidden="true">{/^(ok|success|2\d\d)$/i.test(e.status) ? "●" : "▲"}</span> {new Date(e.time).toLocaleTimeString("pt-BR")} · {e.source} · {e.operation} · {e.status}</li>
-              ))}
-            </ul>
-          )}
-          <button type="button" className="vf-btn is-primary" onClick={() => onNavigate("home")}>Abrir Mapa do ecossistema</button>
-        </section>
       )}
       {loaded && integrations.length === 0 && (
-        <StateView kind="empty" title="Nenhuma integração cadastrada" action={<button type="button" className="vf-btn is-primary" onClick={() => onNavigate("catalog")}>Adicionar integração</button>}>
-          O mapa ganha servidores MCP, tools e capabilities conforme você integra e homologa.
-        </StateView>
+        <p className="vf-inline-empty">
+          Nenhuma integração cadastrada. <button type="button" className="vf-btn is-primary" onClick={() => onNavigate("catalog")}>Adicionar integração</button>
+        </p>
       )}
-      {isHome && <NextActions authenticated={authenticated} integrations={profiles.length} onNavigate={onNavigate} onLogin={onLogin} />}
       {json && <JsonDialog title={json.title} subtitle={json.subtitle} value={json.value} onClose={() => setJson(undefined)} />}
     </div>
   );

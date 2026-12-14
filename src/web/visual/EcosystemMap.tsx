@@ -5,11 +5,13 @@
  * discreta e colunas longas recolhidas. Selecionar um nó destaca as relações
  * imediatas sem sair do contexto. O mapa só navega: nunca executa tools.
  */
+import type { ReactNode } from "react";
 import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from "react";
 import { Bot, Boxes, Braces, Database, KeyRound, Layers, Maximize2, Minus, Plus, Search, Server, Sparkles } from "lucide-react";
 import { COLUMNS, COL_GAP, NODE_W, kindLabel, layout, matches, type EntityKind, type MapEdge, type MapNode } from "./ecosystem-model.js";
 import { mapModes, modeFocus, type MapMode } from "./ecosystem-model.js";
 import { Dot } from "./primitives.js";
+import { HelpTip } from "../ds/Tip.js";
 import { EntityGlyph, healthMark, shapeName } from "./EntityGlyph.js";
 
 export const kindIcon: Record<EntityKind, typeof Server> = {
@@ -37,7 +39,9 @@ export function EcosystemMap({
   onSelect,
   onCreateTool,
   onViewJson,
+  extra,
 }: {
+  extra?: ReactNode;
   nodes: MapNode[];
   edges: MapEdge[];
   selected?: string;
@@ -58,6 +62,12 @@ export function EcosystemMap({
   const { pos, hidden, width, height } = useMemo(() => layout(visibleNodes, { expanded }), [visibleNodes, expanded]);
   const shownEdges = useMemo(() => edges.filter((e) => pos.has(e.from) && pos.has(e.to)), [edges, pos]);
   const modeView = useMemo(() => modeFocus(mode, visibleNodes, shownEdges, selected), [mode, visibleNodes, shownEdges, selected]);
+  // Nós tocados por atividade real recente (chamadas observadas), para reagirem visualmente.
+  const activeIds = useMemo(() => {
+    const s = new Set<string>();
+    for (const e of shownEdges) if (e.live === "run" || e.live === "recent") (s.add(e.from), s.add(e.to));
+    return s;
+  }, [shownEdges]);
   const focusIds = useMemo(() => {
     if (mode !== "estrutura") return modeView.ids;
     if (!selected) return undefined;
@@ -142,6 +152,7 @@ export function EcosystemMap({
           </button>
         ))}
         {modeView.note && <span className="vf-mode-note" role="status">{modeView.note}</span>}
+        {extra && <span className="vf-map-extra">{extra}</span>}
       </div>
       <div className="vf-map-toolbar">
         <label className="vf-search">
@@ -223,7 +234,11 @@ export function EcosystemMap({
               return (
                 <g key={e.id} className={`vf-edge is-${e.kind}${e.live ? ` is-live-${e.live}` : ""}${dim ? " is-dim" : ""}${focusIds && !dim ? " is-focus" : ""}`}>
                   <path d={path(e)} />
-                  {e.live === "run" && <circle r="4" className="vf-pulse"><animateMotion dur="1.6s" repeatCount="indefinite" path={path(e)} /></circle>}
+                  {(e.live === "run" || e.live === "recent") && (
+                    <circle r={e.live === "run" ? 4.5 : 3} className={`vf-pulse${e.live === "recent" ? " is-slow" : ""}`}>
+                      <animateMotion dur={e.live === "run" ? "1.2s" : "3.2s"} repeatCount="indefinite" path={path(e)} />
+                    </circle>
+                  )}
                 </g>
               );
             })}
@@ -237,7 +252,7 @@ export function EcosystemMap({
             return (
               <article
                 key={n.id}
-                className={`vf-node vf-geo is-${n.kind} is-${n.health}${sel ? " is-selected" : ""}${dim ? " is-dim" : ""}`}
+                className={`vf-node vf-geo is-${n.kind} is-${n.health}${activeIds.has(n.id) ? " is-active" : ""}${sel ? " is-selected" : ""}${dim ? " is-dim" : ""}`}
                 style={{ left: p.x, top: p.y, width: NODE_W, minHeight: p.h }}
                 aria-label={`${kindLabel[n.kind]}: ${n.label}`}
               >
@@ -252,7 +267,7 @@ export function EcosystemMap({
                   <strong className="vf-geo-label">{n.label}</strong>
                   <span className={`vf-geo-state is-${n.health}`}>
                     <span aria-hidden="true">{healthMark[n.health]}</span> {n.healthLabel}
-                    {n.kind === "mcp" && n.tools?.length ? ` · ${n.tools.length} tools` : ""}
+                    {n.kind === "mcp" && n.tools?.length ? ` · ${n.tools.length} ferramentas` : ""}
                     {n.alerts.length > 0 ? ` · ${n.alerts.length} aviso(s)` : ""}
                   </span>
                   <span className="sr-only">{kindLabel[n.kind]}, forma: {shapeName[n.kind]}</span>
@@ -278,24 +293,18 @@ export function EcosystemMap({
         </div>
       </div>
       <footer className="vf-legend" aria-label="Legenda">
-        {edgeLegend.map((l) => (
-          <span key={l.kind} className={`vf-legend-item is-${l.kind}`}>
-            <svg width="26" height="8" aria-hidden="true">
-              <line x1="0" y1="4" x2="26" y2="4" />
-            </svg>
-            {l.label}
+        {(["mcp", "target", "capability", "agent", "identity"] as EntityKind[]).filter((k) => kinds.includes(k)).map((k) => (
+          <span key={k} className="vf-legend-item">
+            <EntityGlyph kind={k} size={18} /> {kindLabel[k]}
           </span>
         ))}
         <span className="vf-legend-item">
-          <Dot tone="ok" label="Aprovada" /> aprovada
+          <svg width="26" height="10" aria-hidden="true"><circle cx="13" cy="5" r="3.5" className="vf-pulse" /></svg> atividade real
         </span>
-        <span className="vf-legend-item">
-          <Dot tone="error" label="Escrita" /> escrita (bloqueada)
+        <span className="vf-legend-item tone-error">⊘ falha</span>
+        <span className="vf-legend-note">
+          <HelpTip label="Como navegar no mapa" text="Arraste o fundo para mover, Ctrl + roda para zoom, Esc limpa a seleção. Linhas tracejadas em movimento mostram a direção do fluxo; partículas e brilho só aparecem com chamadas observadas nesta sessão." />
         </span>
-        <span className="vf-legend-item">
-          <Dot tone="idle" label="Descoberta" /> descoberta
-        </span>
-        <span className="vf-legend-note">Arraste o fundo para mover · Ctrl + roda para zoom · Esc limpa a seleção</span>
       </footer>
     </section>
   );
