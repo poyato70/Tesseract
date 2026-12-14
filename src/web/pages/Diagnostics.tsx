@@ -4,6 +4,7 @@ import type { DiagnosticEvent } from "../../server/diagnostics/service.js";
 import { sanitizeDiagnosticText } from "../../shared/diagnostic-sanitizer.js";
 import { manageRequest } from "../api.js";
 import { ActivityTrace } from "../trace/ActivityTrace.js";
+import { HelpTip } from "../ds/Tip.js";
 export function DiagnosticPanel() {
   const [rows, setRows] = useState<DiagnosticEvent[]>([]),
     [error, setError] = useState("");
@@ -75,12 +76,11 @@ export function DiagnosticPanel() {
   return (
     <>
       <ActivityTrace events={rows} />
-      <h2>Diagnóstico</h2>
-      <p>
-        Log operacional desta sessão, mantido na memória do serviço. Tokens,
-        Secrets, senha e URL OAuth não são registrados. HTTP 200 do chat
-        confirma abertura do fluxo, não sucesso da consulta financeira.
-      </p>
+      <details className="diag-raw">
+      <summary>
+        <h2>Log técnico</h2>{" "}
+        <HelpTip label="Sobre o log técnico" text="Log operacional desta sessão, mantido só na memória do serviço. Tokens, segredos, senhas e URLs OAuth não são registrados. HTTP 200 do chat confirma a abertura do fluxo, não o sucesso da consulta financeira." />
+      </summary>
       <div className="toolbar diagnostic-filters">
         <label>
           Pesquisar no log
@@ -234,6 +234,7 @@ export function DiagnosticPanel() {
           ))}
         </div>
       )}
+      </details>
     </>
   );
 }

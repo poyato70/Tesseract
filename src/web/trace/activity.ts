@@ -8,7 +8,7 @@ import type { DiagnosticEvent } from "../../server/diagnostics/service.js";
 
 export type TrustZone = "local" | "identidade" | "microsoft" | "mcp" | "ia" | "sintetico";
 export const zoneLabel: Record<TrustZone, string> = {
-  local: "Local (este computador)",
+  local: "Tesseract (local)",
   identidade: "Identidade Microsoft",
   microsoft: "Nuvem Microsoft",
   mcp: "Servidor MCP (externo, não confiável)",
@@ -80,4 +80,65 @@ export function traceExport(t: Trace) {
     tokens: "não disponível",
     eventos: t.events.map((e) => ({ hora: e.time, tentativa: e.attempt ?? 1, origem: e.source, operacao: e.operation, estado: e.status, detalhe: e.detail })),
   };
+}
+
+/** Assuntos legíveis para as rotas internas do Tesseract. */
+const SUBJECT: [RegExp, string][] = [
+  [/^\/api\/mcp-connections/, "integrações"],
+  [/^\/api\/mcp-(discovery|registry|presets)/, "catálogo de integrações"],
+  [/^\/api\/mcp-orchestrations/, "orquestrações MCP"],
+  [/^\/api\/accesses/, "credenciais"],
+  [/^\/api\/agents/, "agentes"],
+  [/^\/api\/governance/, "governança"],
+  [/^\/api\/costs/, "custos"],
+  [/^\/api\/budgets/, "orçamentos"],
+  [/^\/api\/forecast/, "previsão"],
+  [/^\/api\/benefits/, "compromissos"],
+  [/^\/api\/explorer/, "FinOps Explorer"],
+  [/^\/api\/allocation/, "alocação de custos"],
+  [/^\/api\/finops-correlations/, "correlação FinOps"],
+  [/^\/api\/(subscriptions|resource-groups)/, "escopos Azure"],
+  [/^\/api\/hubs/, "FinOps Hub"],
+  [/^\/api\/multicloud|^\/api\/cloud/, "multicloud"],
+  [/^\/api\/knowledge/, "conhecimento"],
+  [/^\/api\/ai/, "assistente de IA"],
+  [/^\/api\/chat/, "assistente"],
+  [/^\/api\/(auth|login)/, "login"],
+  [/^\/api\/config/, "configurações"],
+];
+const VERB: Record<string, string> = { GET: "Leitura de", POST: "Ação em", PUT: "Atualização de", PATCH: "Atualização de", DELETE: "Remoção em" };
+
+export type Tone = "ok" | "warn" | "error";
+export type EventView = { title: string; outcome: string; tone: Tone; technical: string; routine: boolean };
+
+function outcomeOf(status: string): { outcome: string; tone: Tone } {
+  const code = Number(status);
+  if (Number.isInteger(code)) {
+    if (code < 400) return { outcome: "concluída", tone: "ok" };
+    if (code === 401 || code === 403) return { outcome: "sem permissão", tone: "warn" };
+    if (code === 404) return { outcome: "não encontrado", tone: "warn" };
+    if (code === 409) return { outcome: "conflito", tone: "warn" };
+    if (code === 429) return { outcome: "limite de requisições", tone: "warn" };
+    if (code < 500) return { outcome: "recusada", tone: "warn" };
+    return { outcome: "falhou", tone: "error" };
+  }
+  if (isFailure({ status })) return { outcome: status, tone: "error" };
+  return { outcome: status || "registrada", tone: "ok" };
+}
+
+/** Traduz um evento técnico para uma frase curta; o texto técnico fica disponível à parte. */
+export function describeEvent(e: Pick<DiagnosticEvent, "source" | "operation" | "status">): EventView {
+  const technical = `${e.operation} · ${e.status}`;
+  const m = /^(GET|POST|PUT|PATCH|DELETE)\s+(\/\S*)/.exec(e.operation);
+  const { outcome, tone } = outcomeOf(e.status);
+  if (m) {
+    const subject = SUBJECT.find(([re]) => re.test(m[2]))?.[1] || "dados do Tesseract";
+    return { title: `${VERB[m[1]]} ${subject}`, outcome, tone, technical, routine: m[1] === "GET" && tone === "ok" };
+  }
+  const mcp = /^(.*?)\s*\/\s*(tools\/list|tools\/call|initialize|resources\/\w+|prompts\/\w+)(?:\s+(\S+))?/.exec(e.operation);
+  if (mcp) {
+    const what = mcp[2] === "tools/list" ? "Descoberta de ferramentas" : mcp[2] === "tools/call" ? `Chamada de ferramenta${mcp[3] ? ` ${mcp[3]}` : ""}` : mcp[2] === "initialize" ? "Conexão" : "Leitura MCP";
+    return { title: `${what} · ${mcp[1] || e.source}`, outcome, tone, technical, routine: false };
+  }
+  return { title: `${e.source}: ${e.operation}`, outcome, tone, technical, routine: false };
 }

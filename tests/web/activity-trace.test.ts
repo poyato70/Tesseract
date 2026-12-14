@@ -48,3 +48,24 @@ describe("Modos do Mapa", () => {
     expect(r.note).toMatch(/Sem dados de custo/);
   });
 });
+
+import { describeEvent } from "../../src/web/trace/activity.js";
+import { isLocalSource, LOCAL_SOURCE } from "../../src/shared/diagnostic-source.js";
+describe("Mensagens legíveis", () => {
+  it("traduz rotas internas e mantém o técnico à parte", () => {
+    const v = describeEvent({ source: LOCAL_SOURCE, operation: "GET /api/mcp-connections", status: "200" });
+    expect(v).toMatchObject({ title: "Leitura de integrações", outcome: "concluída", tone: "ok", routine: true, technical: "GET /api/mcp-connections · 200" });
+    expect(describeEvent({ source: LOCAL_SOURCE, operation: "POST /api/costs/query", status: "403" })).toMatchObject({ title: "Ação em custos", outcome: "sem permissão", tone: "warn", routine: false });
+    expect(describeEvent({ source: "MCP", operation: "tools/call", status: "timeout" }).tone).toBe("error");
+  });
+  it("aceita o nome antigo da origem local", () => {
+    expect(isLocalSource("Aplicação local")).toBe(true);
+    expect(zoneOf(LOCAL_SOURCE)).toBe("local");
+  });
+});
+describe("Eventos MCP legíveis", () => {
+  it("descoberta e chamada de ferramenta", () => {
+    expect(describeEvent({ source: "MCP", operation: "Fixture / tools/list", status: "conectado" }).title).toBe("Descoberta de ferramentas · Fixture");
+    expect(describeEvent({ source: "MCP", operation: "Advisor / tools/call list_costs", status: "ok" }).title).toBe("Chamada de ferramenta list_costs · Advisor");
+  });
+});
