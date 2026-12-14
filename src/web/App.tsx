@@ -432,7 +432,7 @@ export function App() {
   }, [mcpProfiles, settingsLoaded, diagnosticEvents, identityActive]);
 
   const crumbs = [
-    { label: "Tesseract", page: "home" },
+    { label: "Home", page: "home" },
     ...(page === "home"
       ? [{ label: "Mapa do ecossistema" }]
       : [
