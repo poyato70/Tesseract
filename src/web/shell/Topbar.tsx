@@ -2,7 +2,7 @@ import { subscribeActivity } from "../activity.js";
 import { TesseractLoader } from "../flow/TesseractLoader.js";
 import { readThemePreference, saveThemePreference, type ThemePreference } from "../lib/theme.js";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Bell, ChevronRight, Search, ShieldCheck } from "lucide-react";
+import { Bell, ChevronRight, KeyRound, Search, ShieldCheck } from "lucide-react";
 import "./palette.js";
 import { commandResults } from "./commands.js";
 import type { DiagnosticEvent } from "../../server/diagnostics/service.js";
@@ -19,11 +19,13 @@ export function Topbar({
   onNavigate,
   onOpenIntegration,
   alerts,
+  session,
   events,
   onOpenNotifications,
 }: {
   events: DiagnosticEvent[];
   onOpenNotifications?: () => void;
+  session: { label: string; online: boolean };
   crumbs: { label: string; page?: string }[];
   onCrumb: (page: string) => void;
   integrations: { id: string; name: string }[];
@@ -174,6 +176,12 @@ export function Topbar({
             </button>
           </Tip>
         )}
+        <Tip text={`${session.label}. Credencial Microsoft usada para custos Azure e integrações Microsoft. Clique para gerenciar.`}>
+          <button type="button" className={`tb-cred${session.online ? " is-online" : ""}`} aria-label={`Credencial: ${session.label}`} onClick={() => onNavigate("accesses")}>
+            <KeyRound size={15} aria-hidden="true" />
+            <i aria-hidden="true" />
+          </button>
+        </Tip>
         <div className="tb-wrap" ref={notesRef}>
           <button
             type="button"

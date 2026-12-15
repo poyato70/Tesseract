@@ -199,3 +199,9 @@ button.tip-help:hover, button.tip-help:focus-visible { color: var(--ds-text) !im
 .diag-raw .actions button, .diag-raw .diagnostic-export-toolbar button { background: var(--ds-surface-raised) !important; color: var(--ds-text) !important; border: 1px solid var(--ds-line-strong) !important; border-radius: 10px; padding: 7px 12px; }
 .terminal-log .term-src { color: #8fb8ff; }
 .tb-right .tip-body { left: auto; right: 0; translate: none; }
+.tb-cred { all: unset; cursor: pointer; position: relative; display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: var(--ds-text-secondary); border: 1px solid var(--ds-line); }
+.tb-cred i { position: absolute; right: 2px; bottom: 2px; width: 9px; height: 9px; border-radius: 50%; background: var(--ds-text-tertiary); border: 2px solid var(--ds-surface-raised); }
+.tb-cred.is-online { color: var(--ds-text); }
+.tb-cred.is-online i { background: var(--ds-success); }
+.tb-cred:focus-visible { outline: 2px solid var(--ds-focus); }
+.tb-cred, .tb-ro { background: transparent !important; }

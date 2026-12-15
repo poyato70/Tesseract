@@ -478,6 +478,7 @@ export function App() {
           onOpenIntegration={(id, tab) => openIntegration(id, tab)}
           alerts={recentFailures}
           events={diagnosticEvents}
+          session={{ label: boot?.authenticated ? `Conectado: ${activeAccess?.name || "Microsoft"}` : "Sem credencial Microsoft ativa", online: !!boot?.authenticated }}
           onOpenNotifications={() => void refreshDiagnostics()}
         />
 
