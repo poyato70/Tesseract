@@ -1,4 +1,4 @@
-Set-StrictMode -Version Latest
+﻿Set-StrictMode -Version Latest
 
 function Get-SafeEndpointLabel {
     [CmdletBinding()]
@@ -73,4 +73,12 @@ function Get-PreflightCheckState {
     if ($Category -eq 'Rede opcional' -and $NetworkState -eq 'BLOQUEADO') { return 'AVISO' }
     return $NetworkState
 }
-Export-ModuleMember -Function Get-SafeEndpointLabel, Get-PreflightFailureKind, Get-PreflightSystemProxyUri, New-PreflightNetworkResult, Get-PreflightCheckState
+function Test-NodeVersionSupported {
+    # Regra: versão instalada semanticamente SUPERIOR a 22.21.0 (comparação por [version], não textual).
+    param([string]$VersionText, [string]$Minimum = '22.21.0')
+    $match = [regex]::Match(($VersionText + '').Trim(), '^v?(?<v>\d+\.\d+\.\d+)')
+    if (-not $match.Success) { return $false }
+    return ([version]$match.Groups['v'].Value) -gt ([version]$Minimum)
+}
+
+Export-ModuleMember -Function Test-NodeVersionSupported, Get-SafeEndpointLabel, Get-PreflightFailureKind, Get-PreflightSystemProxyUri, New-PreflightNetworkResult, Get-PreflightCheckState

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:tesseract:tool-contract:0.1",
+  "title": "Contrato de tool v0.1",
+  "description": "Preserva o inputSchema ORIGINAL anunciado pelo servidor MCP. outputSchema só aparece quando o servidor o forneceu.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "sourceName", "inputSchema", "outputSchemaOrigin", "annotations", "observedAt"],
+  "properties": {
+    "schemaVersion": { "const": "0.1.0" },
+    "sourceName": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "serverVersion": { "type": "string", "maxLength": 80 },
+    "description": { "type": "string", "maxLength": 20000 },
+    "inputSchema": { "type": "object", "description": "Schema MCP original, sem alteração." },
+    "outputSchemaOrigin": { "enum": ["provided", "absent"] },
+    "outputSchema": { "type": "object" },
+    "annotations": {
+      "type": "object",
+      "description": "Indicações do servidor. Não são confiáveis e não autorizam nada.",
+      "properties": {
+        "readOnlyHint": { "type": "boolean" },
+        "destructiveHint": { "type": "boolean" },
+        "idempotentHint": { "type": "boolean" },
+        "openWorldHint": { "type": "boolean" }
+      }
+    },
+    "observedAt": { "type": "string", "format": "date-time" }
+  },
+  "if": { "properties": { "outputSchemaOrigin": { "const": "provided" } } },
+  "then": { "required": ["outputSchema"] },
+  "else": { "not": { "required": ["outputSchema"] } }
+}

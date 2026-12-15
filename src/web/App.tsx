@@ -1,3 +1,4 @@
+import { TessPanel } from "./shell/TessPanel.js";
 import { CopilotSeats } from "./pages/CopilotSeats.js";
 import { isOperationalFailure } from "./flow/operational.js";
 import { TesseractLoader } from "./flow/TesseractLoader.js";
@@ -16,7 +17,7 @@ import { api, manageRequest, selectDataSource, type Bootstrap } from "./api.js";
 import { Sidebar } from "./shell/Sidebar.js";
 import { Topbar } from "./shell/Topbar.js";
 import { Overview } from "./shell/Overview.js";
-import { formatPath, normalizePage, parsePath, routeSection, routeTitle, type IntegrationTab, type Route } from "./shell/routes.js";
+import { formatPath, normalizePage, parsePath, moduleOfArea, routeSection, routeTitle, type IntegrationTab, type Route } from "./shell/routes.js";
 import { IntegrationsList } from "./integrations/IntegrationsList.js";
 import { IntegrationDetail } from "./integrations/IntegrationDetail.js";
 import { IntegrationForm, draftFor } from "./integrations/IntegrationForm.js";
@@ -41,12 +42,26 @@ import { Accesses } from "./pages/Accesses.js";
 import { Agents } from "./pages/Agents.js";
 import { FinOpsCorrelation } from "./pages/FinOpsCorrelation.js";
 import { GlobalObservability } from "./pages/GlobalObservability.js";
+import { Capabilities } from "./pages/Capabilities.js";
+import { Explorer } from "./pages/Explorer.js";
+import { Allocation } from "./pages/Allocation.js";
+import { Governance } from "./pages/Governance.js";
+import { AiSettings } from "./pages/AiSettings.js";
+import { DesignSystem } from "./pages/DesignSystem.js";
+import { Opening } from "./ds/Opening.js";
+import { About } from "./pages/About.js";
+import { applyTheme, readThemePreference, watchSystemTheme } from "./lib/theme.js";
+import { LoadingBlock } from "./ds/index.js";
+import { MapPage, type GovIntent } from "./visual/MapPage.js";
+import { DiscoveryBoard } from "./visual/DiscoveryBoard.js";
 
 const LazyTesseractOpening = lazy(async () => {
   const module = await import("./pages/TesseractOpening.js");
   return { default: module.TesseractOpening };
 });
 
+/** Páginas do design system que já desenham o próprio cabeçalho (área, título e descrição). */
+const OWN_HEADER = new Set(["capabilities", "explorer", "allocation", "governance", "ai-settings", "design-system", "discovery-board"]);
 /** Páginas que consultam a Azure diretamente e precisam de login e escopo. */
 const azurePages = ["costs", "tag-costs", "forecast", "budgets", "benefits", "chat", "hubs", "api-lab", "finops-correlation"];
 const inventoryPages = ["costs", "tag-costs", "forecast", "budgets", "benefits", "chat", "hubs", "api-lab"];
@@ -60,10 +75,14 @@ export function App() {
   const [insight, setInsight] = useState<{ text: string; source: string; requestId: string }>();
   const [connectionFeedback, setConnectionFeedback] = useState<{ id: string; kind: "pending" | "success" | "error"; message: string }>();
   const [hubId, setHubId] = useState("");
+  /** Intenção do Mapa/Board para a Homologação (criar tool a partir de uma descoberta, abrir candidato). */
+  const [govIntent, setGovIntent] = useState<GovIntent & { n: number }>();
   const [draft, setDraft] = useState<Record<string, any>>();
   const [recentId, setRecentId] = useState(() => (route.page === "integration" ? route.connectionId : ""));
   const [settingsLoaded, setSettingsLoaded] = useState(false);
   const [diagnosticEvents, setDiagnosticEvents] = useState<DiagnosticEvent[]>([]);
+  const [tessSelection, setTessSelection] = useState<{ kind: string; label: string; state?: string }>();
+  const [tessTurns, setTessTurns] = useState<{ q: string; a?: string; error?: string }[]>([]);
   const [activityLoading, setActivityLoading] = useState(false);
   const [accesses, setAccesses] = useState<PublicAccessProfile[]>([]);
   const [mcpProfiles, setMcpProfiles] = useState<IntegrationProfile[]>([]);
@@ -92,6 +111,9 @@ export function App() {
   // Tema escuro estável (preferência do produto); as páginas legadas leem os tokens.
   useEffect(() => {
     document.documentElement.dataset.theme = "dark";
+    // Aparência (ADR-010): Claro, Noturno ou Automático.
+    applyTheme(readThemePreference());
+    return watchSystemTheme();
   }, []);
 
   // ---------- navegação ----------
@@ -120,6 +142,9 @@ export function App() {
     return () => window.removeEventListener("popstate", onPop);
   }, []);
   useEffect(() => setPageInfo(undefined), [page]);
+  useEffect(() => {
+    if (page !== "governance") setGovIntent(undefined);
+  }, [page]);
   useEffect(() => {
     document.title = `${route.page === "integration" ? mcpProfiles.find((p) => p.id === route.connectionId)?.name || "Integração" : routeTitle(route)} · TESSERACT`;
   }, [route, mcpProfiles]);
@@ -177,7 +202,7 @@ export function App() {
     };
   }, []);
   // Estados vivos: as telas de integração atualizam conexões e diagnóstico a cada 15 s.
-  const livePage = ["home", "integrations", "integration"].includes(page);
+  const livePage = ["start", "home", "overview", "integrations", "integration"].includes(page);
   useEffect(() => {
     if (!livePage || !settingsLoaded) return;
     const controller = new AbortController();
@@ -411,11 +436,15 @@ export function App() {
   }, [mcpProfiles, settingsLoaded, diagnosticEvents, identityActive]);
 
   const crumbs = [
-    { label: "Tesseract", page: "home" },
-    ...(page === "home"
-      ? [{ label: "Centro operacional" }]
+    { label: "Home", page: "start" },
+    ...(page === "start"
+      ? []
+      : page === "home"
+      ? [{ label: "Explorar" }, { label: "Mapa do ecossistema" }]
       : [
-          { label: routeSection(route), page: route.page === "integration" ? "integrations" : undefined },
+          // Home › Módulo › Página. A área funcional fica no rótulo acima do título, não no caminho.
+          ...((routeSection(route) as string) === moduleOfArea[routeSection(route)] && routeSection(route) === routeTitle(route) ? [] : [{ label: moduleOfArea[routeSection(route)] }]),
+          ...(route.page === "integration" ? [{ label: "Integrações e MCPs", page: "integrations" }] : []),
           { label: route.page === "integration" ? integration?.name || "Integração" : routeTitle(route) },
         ]),
   ];
@@ -446,13 +475,15 @@ export function App() {
           onCrumb={(id) => navigate(id)}
           integrations={mcpProfiles.filter((p) => p.id !== "default")}
           onNavigate={(id) => navigate(id)}
-          onOpenIntegration={(id) => openIntegration(id)}
+          onOpenIntegration={(id, tab) => openIntegration(id, tab)}
           alerts={recentFailures}
-          session={{ label: boot?.authenticated ? `Azure · ${activeAccess?.name || "conectado"}` : "Azure · desconectado", online: !!boot?.authenticated }}
+          events={diagnosticEvents}
+          session={{ label: boot?.authenticated ? `Conectado: ${activeAccess?.name || "Microsoft"}` : "Sem credencial Microsoft ativa", online: !!boot?.authenticated }}
+          onOpenNotifications={() => void refreshDiagnostics()}
         />
 
         <div className="lx-content">
-          {route.page !== "integration" && page !== "home" && (
+          {route.page !== "integration" && page !== "home" && page !== "start" && !OWN_HEADER.has(page) && (
             <div className="lx-page-head">
               <span className="ov-eyebrow">{routeSection(route).toUpperCase()}</span>
               <h1>{routeTitle(route)}</h1>
@@ -586,7 +617,52 @@ export function App() {
             />
           )}
 
-          {page === "home" && (
+          {(page === "home" || page === "start") && (
+            <MapPage
+              variant={page === "start" ? "home" : "map"}
+              onSelectionChange={setTessSelection}
+              profiles={mcpProfiles}
+              accesses={accesses}
+              agents={agentProfiles}
+              events={diagnosticEvents}
+              loaded={settingsLoaded}
+              authenticated={!!boot?.authenticated}
+              activeAccessId={boot?.activeAccessId}
+              principalKind={boot?.principalKind}
+              onNavigate={(id) => navigate(id)}
+              onOpenIntegration={openIntegration}
+              onGovernance={(intent) => {
+                setGovIntent({ ...intent, n: Date.now() });
+                navigate("governance");
+              }}
+              onLogin={() => navigate("accesses")}
+            />
+          )}
+          {page === "discovery-board" && (
+            <DiscoveryBoard
+              onNavigate={(id) => navigate(id)}
+              onOpenIntegration={(id, tab) => openIntegration(id, tab)}
+              onGovernance={(intent) => {
+                setGovIntent({ ...intent, n: Date.now() });
+                navigate("governance");
+              }}
+            />
+          )}
+          {page === "capabilities" && boot && (
+            <Capabilities
+              authenticated={!!boot?.authenticated}
+              integrations={mcpProfiles as any}
+              onNavigate={(id) => navigate(id)}
+              onOpenIntegration={(id, tab) => openIntegration(id, tab)}
+            />
+          )}
+          {page === "explorer" && boot && <Explorer authenticated={!!boot?.authenticated} onLogin={() => navigate("accesses")} />}
+          {page === "allocation" && boot && <Allocation />}
+          {page === "governance" && boot && <Governance key={govIntent?.n || 0} intent={govIntent} onOpenIntegration={(id, tab) => openIntegration(id, tab)} />}
+          {page === "ai-settings" && boot && <AiSettings onOpenChat={() => navigate("chat")} />}
+          {page === "design-system" && <DesignSystem />}
+          {!boot && ["explorer", "allocation", "governance", "ai-settings", "capabilities"].includes(page) && <LoadingBlock label="Abrindo sessão local…" />}
+          {page === "overview" && (
             <Overview
               profiles={mcpProfiles}
               accesses={accesses}
@@ -854,6 +930,11 @@ export function App() {
               <GlobalObservability />
             </section>
           )}
+          {page === "about" && (
+            <section className="lx-panel">
+              <About onEasterEgg={() => setOpeningOpen(true)} />
+            </section>
+          )}
           {page === "help" && (
             <section className="lx-panel">
               <Help />
@@ -869,6 +950,17 @@ export function App() {
           </footer>
         </div>
       </main>
+      <TessPanel
+        turns={tessTurns}
+        setTurns={setTessTurns}
+        context={{
+          version: 1,
+          route: { page, title: crumbs[crumbs.length - 1]?.label || "Home", crumbs: crumbs.map((c) => c.label) },
+          selection: page === "home" ? tessSelection : undefined,
+          recent: diagnosticEvents.slice(-5).map((e) => ({ source: e.source, operation: e.operation, status: e.status })),
+        }}
+      />
+      <Opening />
       {openingOpen && (
         <Suspense fallback={<div className="opening-loading" role="status">Preparando animação…</div>}>
           <LazyTesseractOpening onClose={closeOpening} />

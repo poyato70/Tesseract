@@ -1,0 +1,35 @@
+// Arquitetura-alvo v2 — ecossistema. Legenda: sólido = implementado; tracejado = proposto; pontilhado cinza = pendente externo.
+digraph ecossistema {
+  graph [rankdir=LR, fontname="Inter", fontsize=11, bgcolor="#ececec", pad=0.3, nodesep=0.5, ranksep=0.8, label="Ecossistema FinOps — fronteiras (v2)", labelloc=t];
+  node  [shape=box, style="rounded,filled", fillcolor="#efefef", color="#4a5161", fontname="Inter", fontsize=10];
+  edge  [color="#4a5161", fontname="Inter", fontsize=9];
+
+  subgraph cluster_equipe { label="Equipe FinOps (estação local)"; style="rounded"; color="#1d4ed8";
+    analista [label="Analista FinOps", shape=ellipse];
+    tesseract [label="TESSERACT\nworkbench local\n(loopback)", fillcolor="#dfe6f7", color="#1d4ed8", penwidth=2];
+    cli [label="CLI capability / allocation\n(sem Tesseract)"];
+  }
+  subgraph cluster_fontes { label="Fontes autorizadas (somente leitura)"; style="rounded";
+    arm [label="Azure ARM, Cost Management,\nBudgets (já integrados)"];
+    mcps [label="Servidores MCP permitidos\n(STDIO allowlist / HTTP)"];
+    dados [label="Plataforma de dados corporativa\n(fonte autoritativa)", style="rounded,dashed,filled", color="#8a8f99", fontcolor="#5c6370"];
+  }
+  subgraph cluster_corp { label="Serviços corporativos (fora do Tesseract)"; style="rounded,dotted"; color="#8a8f99";
+    repo [label="Repositório do MCP FinOps\n(PR, CI, revisão)", style="rounded,dotted,filled", color="#8a8f99", fontcolor="#5c6370"];
+    gateway [label="MCP FinOps\n(gateway corporativo,\nallowlist + revogação)", style="rounded,dotted,filled", color="#8a8f99", fontcolor="#5c6370"];
+    consumidores [label="Consumidores autorizados\n(agentes, analistas)", style="rounded,dotted,filled", color="#8a8f99", fontcolor="#5c6370"];
+    ia [label="Rota de IA corporativa\n(opcional, IA-01)", style="rounded,dotted,filled", color="#8a8f99", fontcolor="#5c6370"];
+  }
+
+  analista -> tesseract [label="usa"];
+  tesseract -> arm [label="leitura (sessão Microsoft)"];
+  tesseract -> mcps [label="listar / testar leitura aprovada"];
+  tesseract -> dados [style=dotted, label="DM-04"];
+  tesseract -> cli [label="exporta pacote (.zip)"];
+  cli -> repo [style=dashed, label="cópia manual + PR (DM-01)"];
+  repo -> gateway [style=dotted, label="loader (DM-06)"];
+  gateway -> consumidores [style=dotted];
+  gateway -> mcps [style=dotted, label="execução produtiva"];
+  tesseract -> ia [style=dotted, label="fronteira AiProvider"];
+  tesseract -> gateway [style=invis];
+}

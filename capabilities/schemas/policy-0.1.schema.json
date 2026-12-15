@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:tesseract:policy:0.1",
+  "title": "Política de exposição de tool v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "operationMode", "maxCallsPerMinute", "timeoutMs", "argumentValidation"],
+  "properties": {
+    "schemaVersion": { "const": "0.1.0" },
+    "operationMode": { "const": "read-only" },
+    "maxCallsPerMinute": { "type": "integer", "minimum": 1, "maximum": 600 },
+    "timeoutMs": { "type": "integer", "minimum": 1000, "maximum": 120000 },
+    "maxResultBytes": { "type": "integer", "minimum": 1024, "maximum": 10485760 },
+    "argumentValidation": { "const": "strict-input-schema" },
+    "notes": { "type": "string", "maxLength": 1000 }
+  }
+}

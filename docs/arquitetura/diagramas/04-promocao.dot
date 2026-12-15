@@ -1,0 +1,25 @@
+// Promoção: o Tesseract prepara; aprovação e ativação são externas.
+digraph promocao {
+  graph [rankdir=LR, fontname="Inter", fontsize=11, bgcolor="#ececec", pad=0.3, label="Esteira de promoção de capacidades (v2)", labelloc=t];
+  node  [shape=box, style="rounded,filled", fillcolor="#efefef", color="#4a5161", fontname="Inter", fontsize=10];
+  edge  [color="#4a5161", fontname="Inter", fontsize=9];
+
+  subgraph cluster_local { label="Implementado (local)"; style=rounded; color="#166534";
+    d [label="Descobrir\n(tools/list)"]; s [label="Selecionar\nleituras"]; t [label="Testar\n(evidência)"]; a [label="Avaliar\n(decisão local)"]; e [label="Exportar\npacote"]; v [label="Validar/verificar\nCLI sem Tesseract"];
+  }
+  subgraph cluster_ref { label="Implementado (somente teste)"; style=rounded; color="#6b21a8";
+    rc [label="Consumidor de referência\nallowlist + revogação"];
+  }
+  subgraph cluster_ext { label="Pendente externo"; style="rounded,dotted"; color="#8a8f99";
+    pr [label="PR + CI\n(DM-01)", style="rounded,dotted,filled", fontcolor="#5c6370"];
+    rev [label="Revisão humana\nsegregada", style="rounded,dotted,filled", fontcolor="#5c6370"];
+    load [label="Loader MCP FinOps\n(DM-06)", style="rounded,dotted,filled", fontcolor="#5c6370"];
+    revo [label="Revogação corporativa\n(DM-08)", style="rounded,dotted,filled", fontcolor="#5c6370"];
+  }
+  d -> s -> t -> a -> e -> v;
+  v -> rc [label="prova de conceito"];
+  v -> pr [style=dashed, label="cópia manual"];
+  pr -> rev -> load [style=dotted];
+  load -> revo [style=dotted, dir=both];
+  t -> t [label="drift invalida", style=dashed];
+}

@@ -1,0 +1,117 @@
+[
+  {
+    "name": "dark: tema automático segue o SO",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "dark: breadcrumb começa em Home",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "dark: inspetor abre na seleção",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "dark: breadcrumb do mapa",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "Técnico mascara segredo",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "WorkspaceContext v1 com seleção",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "WorkspaceContext sem segredos",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "Ctrl+K encontra MCP",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "Rastreamento avança etapas",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "Replay rotulado",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "Easter egg 'Viemos em paz'",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "Menu fixado persiste",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "Axe sem violações sérias (About)",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "light: tema automático segue o SO",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "light: breadcrumb começa em Home",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "light: inspetor abre na seleção",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "light: breadcrumb do mapa",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "Axe sem violações sérias (Home claro)",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "Splash visível (no-preference)",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "Splash some sozinha (no-preference)",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "Splash visível (reduce)",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "Splash some sozinha (reduce)",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "Inspetor sobrepõe em 1024 px",
+    "ok": true,
+    "detail": ""
+  }
+]

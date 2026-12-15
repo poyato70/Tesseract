@@ -3,11 +3,19 @@
  * expande ao passar o mouse ou receber foco. Pode ser fixada aberta.
  * No celular vira uma barra inferior com um painel completo.
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import {
-  Activity,
   ArrowRight,
-  Bot,
+  BarChart3,
+  BookOpen,
+  FlaskConical,
+  Layers,
+  LayoutGrid,
+  Network,
+  Home,
+  Settings,
+  ShieldCheck,
+
   Box,
   ChevronDown,
   ChevronRight,
@@ -15,84 +23,87 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
-  Pin,
-  PinOff,
+  PanelLeftClose,
+  PanelLeftOpen,
   Plug,
   WalletCards,
   X,
 } from "lucide-react";
 import { APP_VERSION } from "../../shared/version.js";
 
-type Item = { id: string; label: string };
+type Item = { id: string; label: string; heading?: boolean };
 type Group = { id: string; label: string; Icon: typeof LayoutDashboard; items?: Item[]; first?: string };
 
+/**
+ * Navegação Visual First (missão 24): as oito áreas do documento estratégico (§9)
+ * mais Configurações. O Mapa é a entrada principal; o menu continua sendo o
+ * acesso previsível a todas as páginas da 2.2 (nenhuma foi removida).
+ */
 export const menu: Group[] = [
-  { id: "home", label: "Centro operacional", Icon: LayoutDashboard },
-  {
-    id: "g-integrations",
-    label: "Integrações",
-    Icon: Plug,
-    first: "integrations",
-    items: [
-      { id: "integrations", label: "Minhas integrações" },
-      { id: "catalog", label: "Catálogo" },
-      { id: "accesses", label: "Credenciais" },
-    ],
-  },
-  {
-    id: "g-finops",
-    label: "FinOps",
-    Icon: WalletCards,
-    first: "costs",
-    items: [
+  { id: "start", label: "Home", Icon: Home },
+  { id: "g-explore", label: "Explorar", Icon: Network, first: "home", items: [
+      { id: "h-map", label: "Mapa", heading: true },
+      { id: "home", label: "Mapa do ecossistema" },
+      { id: "overview", label: "Centro operacional" },
+      { id: "h-explorer", label: "FinOps Explorer", heading: true },
+      { id: "explorer", label: "Explorer" },
       { id: "costs", label: "Custos" },
-      { id: "tag-costs", label: "Por tag" },
-      { id: "forecast", label: "Forecast" },
-      { id: "budgets", label: "Budgets" },
+      { id: "forecast", label: "Previsão" },
+      { id: "budgets", label: "Orçamentos" },
       { id: "benefits", label: "Compromissos" },
       { id: "multicloud", label: "Multicloud" },
-      { id: "copilot-seats", label: "Licenças Copilot" },
+      { id: "copilot-seats", label: "Licenças" },
       { id: "hubs", label: "FinOps Hub" },
+      { id: "tag-costs", label: "Custos por tag" },
       { id: "finops-correlation", label: "Correlação MCP" },
-      { id: "api-lab", label: "Laboratório de APIs" },
-    ],
-  },
-  {
-    id: "g-ai",
-    label: "Agentes e IA",
-    Icon: Bot,
-    first: "chat",
-    items: [
-      { id: "chat", label: "Chat" },
-      { id: "agents", label: "Agentes" },
-      { id: "agent-lab", label: "Avaliação" },
-      { id: "knowledge", label: "Conhecimento" },
+      { id: "allocation", label: "Alocação de custos" },
+      { id: "h-discovery", label: "Discovery Board", heading: true },
+      { id: "discovery-board", label: "Oportunidades e decisões" },
       { id: "investigations", label: "Investigações" },
-    ],
-  },
-  {
-    id: "g-ops",
-    label: "Operação",
-    Icon: Activity,
-    first: "diagnostics",
-    items: [
-      { id: "diagnostics", label: "Atividade" },
+    ] },
+  { id: "g-build", label: "Construir", Icon: Plug, first: "integrations", items: [
+      { id: "h-connections", label: "Conexões & Inspector", heading: true },
+      { id: "integrations", label: "Integrações e MCPs" },
+      { id: "catalog", label: "Adicionar integração" },
+      { id: "accesses", label: "Credenciais" },
+      { id: "h-capabilities", label: "Capabilities", heading: true },
+      { id: "capabilities", label: "Catálogo e composição" },
+      { id: "agents", label: "Agentes" },
+      { id: "h-experiments", label: "Experimentos", heading: true },
+      { id: "api-lab", label: "Laboratório de APIs" },
+      { id: "agent-lab", label: "Avaliação de agentes" },
+    ] },
+  { id: "g-govern", label: "Governar", Icon: ShieldCheck, first: "governance", items: [
+      { id: "h-governance", label: "Governança", heading: true },
+      { id: "governance", label: "Homologação e revogação" },
+      { id: "diagnostics", label: "Atividade e auditoria" },
       { id: "new_features_ux", label: "Observabilidade" },
-    ],
-  },
+      { id: "h-knowledge", label: "Conhecimento", heading: true },
+      { id: "knowledge", label: "Artefatos e skills" },
+      { id: "chat", label: "Assistente (opcional)" },
+      { id: "help", label: "Guia" },
+    ] },
+  { id: "g-settings", label: "Configurações", Icon: Settings, first: "ai-settings", items: [
+      { id: "ai-settings", label: "Assistência de IA" },
+      { id: "design-system", label: "Design system" },
+      { id: "about", label: "Sobre o Tesseract" },
+    ] },
 ];
 
 export function groupOf(page: string) {
-  if (page === "integration" || page === "integration-new") return "g-integrations";
+  if (page === "integration" || page === "integration-new") return "g-connections";
   return menu.find((g) => g.items?.some((i) => i.id === page))?.id;
 }
 
+/** Aberta por padrão em telas largas; a escolha do usuário prevalece. */
 function readPinned() {
   try {
-    return localStorage.getItem("tesseract-sidebar-pin") === "1";
+    const v = localStorage.getItem("tesseract-sidebar-pin");
+    if (v === "1" || v === "0") return v === "1";
   } catch {
-    return false;
+    /* armazenamento indisponível */
   }
+  return typeof window !== "undefined" && window.innerWidth >= 1280;
 }
 
 export function Sidebar({
@@ -113,11 +124,10 @@ export function Sidebar({
   onPinnedChange?: (pinned: boolean) => void;
 }) {
   const [pinned, setPinned] = useState(readPinned);
-  const [hovered, setHovered] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openGroup, setOpenGroup] = useState<string | undefined>(() => groupOf(page));
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const open = pinned || hovered || mobileOpen;
+  // A barra só expande por escolha explícita e empurra o conteúdo; nunca o cobre.
+  const open = pinned || mobileOpen;
 
   useEffect(() => {
     const g = groupOf(page);
@@ -131,20 +141,9 @@ export function Sidebar({
     }
     onPinnedChange?.(pinned);
   }, [pinned]);
-  useEffect(() => () => clearTimeout(timer.current), []);
-
-  const enter = () => {
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => setHovered(true), 90);
-  };
-  const leave = () => {
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => setHovered(false), 220);
-  };
   const go = (id: string) => {
     onSelect(id);
     setMobileOpen(false);
-    if (!pinned) setHovered(false);
   };
 
   return (
@@ -152,21 +151,8 @@ export function Sidebar({
       <aside
         className={`sb${open ? " is-open" : ""}${pinned ? " is-pinned" : ""}${mobileOpen ? " is-mobile-open" : ""}`}
         aria-label="Navegação principal"
-        onMouseEnter={enter}
-        onMouseLeave={leave}
-        onFocus={() => {
-          clearTimeout(timer.current);
-          setHovered(true);
-        }}
-        onBlur={(e) => {
-          if (!e.currentTarget.contains(e.relatedTarget as Node)) leave();
-        }}
         onKeyDown={(e) => {
-          if (e.key === "Escape") {
-            setHovered(false);
-            setMobileOpen(false);
-            (document.activeElement as HTMLElement)?.blur();
-          }
+          if (e.key === "Escape" && mobileOpen) setMobileOpen(false);
         }}
       >
         <div className="sb-glass">
@@ -176,7 +162,7 @@ export function Sidebar({
               href="/"
               onClick={(e) => {
                 e.preventDefault();
-                go("home");
+                go("start");
               }}
             >
               <span className="sb-orb">
@@ -184,31 +170,11 @@ export function Sidebar({
               </span>
               <span className="sb-word">TESSERACT</span>
             </a>
-            <button
-              type="button"
-              className="sb-pin"
-              aria-pressed={pinned}
-              aria-label={pinned ? "Soltar menu (esconder automaticamente)" : "Fixar menu aberto"}
-              title={pinned ? "Esconder automaticamente" : "Fixar aberto"}
-              onClick={() => setPinned(!pinned)}
-            >
-              {pinned ? <PinOff size={16} /> : <Pin size={16} />}
-            </button>
             <button type="button" className="sb-close" aria-label="Fechar menu" onClick={() => setMobileOpen(false)}>
               <X size={18} />
             </button>
           </header>
 
-          <div className="sb-profile" title={session.detail}>
-            <span className="sb-avatar">
-              <img src="/tesseract-symbol.png" alt="" width="30" height="30" />
-              <i className={session.online ? "is-online" : ""} aria-hidden="true" />
-            </span>
-            <span className="sb-who">
-              <strong>{session.label}</strong>
-              <small>{session.detail}</small>
-            </span>
-          </div>
 
           <nav className="sb-nav">
             {menu.map((g) => {
@@ -237,14 +203,18 @@ export function Sidebar({
                   </button>
                   {g.items && expanded && (
                     <ul className="sb-children">
-                      {g.items.map((i) => (
+                      {g.items.map((i) =>
+                        i.heading ? (
+                          <li key={i.id} className="sb-subhead" aria-hidden="true">{i.label}</li>
+                        ) : (
                         <li key={i.id}>
                           <button type="button" className={page === i.id ? "is-current" : ""} aria-current={page === i.id ? "page" : undefined} onClick={() => go(i.id)}>
                             {i.label}
                           </button>
                         </li>
-                      ))}
-                      {g.id === "g-integrations" && recent && (
+                        ),
+                      )}
+                      {g.id === "g-engineering" && recent && (
                         <li>
                           <button type="button" className={`sb-recent${recent.active ? " is-current" : ""}`} aria-current={recent.active ? "page" : undefined} onClick={() => {
                             recent.onClick();
@@ -261,23 +231,12 @@ export function Sidebar({
             })}
           </nav>
 
-          {nextStep && (
-            <button type="button" className="sb-next" onClick={() => {
-              nextStep.onClick();
-              setMobileOpen(false);
-            }} title={`Próximo passo: ${nextStep.title}`}>
-              <span className="sb-next-orb" aria-hidden="true">
-                <ArrowRight size={16} />
-              </span>
-              <span className="sb-next-text">
-                <small>PRÓXIMO PASSO</small>
-                <strong>{nextStep.title}</strong>
-                <em>{nextStep.detail}</em>
-              </span>
-            </button>
-          )}
 
           <footer className="sb-foot">
+            <button type="button" className="sb-toggle" aria-pressed={pinned} aria-label={pinned ? "Recolher menu" : "Expandir menu"} title={pinned ? "Recolher menu" : "Expandir menu"} onClick={() => setPinned(!pinned)}>
+              <span className="sb-icon">{pinned ? <PanelLeftClose size={19} aria-hidden="true" /> : <PanelLeftOpen size={19} aria-hidden="true" />}</span>
+              <span className="sb-text">Recolher menu</span>
+            </button>
             <button type="button" className={`sb-parent${page === "help" ? " is-current" : ""}`} aria-label="Guia e referências" title={open ? undefined : "Guia e referências"} onClick={() => go("help")}>
               <span className="sb-icon">
                 <CircleHelp size={19} aria-hidden="true" />

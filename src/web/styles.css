@@ -1,22 +1,22 @@
 :root {
-  --primary: #465eff;
-  --primary-hover: #354bd6;
-  --primary-text: #354bd6;
-  --secondary: #fcfc30;
-  --surface: #ffffff;
-  --surface-alt: #f3f4f6;
-  --text: #333333;
-  --muted: #596273;
-  --border: #dfe3ee;
-  --primary-soft: #eef0ff;
-  --success: #16a34a;
-  --success-text: #166534;
-  --success-soft: #f0fdf4;
-  --warning: #f59e0b;
-  --warning-text: #854d0e;
-  --critical: #dc2626;
-  --critical-text: #991b1b;
-  --critical-soft: #fef2f2;
+  --primary: #051dbd;
+  --primary-hover: #24359e;
+  --primary-text: #24359e;
+  --secondary: #baba07;
+  --surface: #171a22;
+  --surface-alt: #1c202a;
+  --text: #e7e8ea;
+  --muted: #535865;
+  --border: #232834;
+  --primary-soft: #1b1f28;
+  --success: #1a9f4b;
+  --success-text: #186334;
+  --success-soft: #1b1f28;
+  --warning: #b6770c;
+  --warning-text: #824d11;
+  --critical: #a31e1e;
+  --critical-text: #961e1e;
+  --critical-soft: #1a1e27;
   font-family: "Segoe UI", Calibri, Arial, sans-serif;
   color: var(--text);
   background: var(--surface-alt);
@@ -364,7 +364,7 @@ small {
   gap: 40px;
   padding: 28px 32px;
   margin-bottom: 25px;
-  box-shadow: 0 5px 22px rgb(31 49 110 / 5%);
+  box-shadow: 0 5px 22px rgba(31, 49, 110, 0.013);
 }
 .setup h2 {
   margin-top: 10px;
@@ -410,7 +410,7 @@ small {
 .filters select,
 .filters input {
   font-size: 11px;
-  box-shadow: 0 1px 2px rgb(31 49 110 / 5%);
+  box-shadow: 0 1px 2px rgba(31, 49, 110, 0.013);
   padding: 11px 9px;
 }
 .content-card {
@@ -419,7 +419,7 @@ small {
   border-radius: 11px;
   padding: 24px;
   min-height: 405px;
-  box-shadow: 0 3px 8px rgb(31 49 110 / 5%);
+  box-shadow: 0 3px 8px rgba(31, 49, 110, 0.013);
 }
 .section-head {
   display: flex;
@@ -649,7 +649,7 @@ tr:last-child td {
 }
 .segmented button.selected {
   background: white;
-  box-shadow: 0 1px 4px rgb(31 49 110 / 5%);
+  box-shadow: 0 1px 4px rgba(31, 49, 110, 0.013);
   color: var(--muted);
 }
 .budget-grid {
@@ -1154,7 +1154,7 @@ input[type="checkbox"] {
   flex-shrink: 0;
 }
 .sidebar nav button:hover {
-  background: rgb(0 0 0 / 12%);
+  background: rgba(15, 23, 42, 0.048);
   color: white;
 }
 .sidebar nav button.active {
@@ -1170,7 +1170,7 @@ input[type="checkbox"] {
 }
 .sidebar-bottom {
   color: white;
-  border-color: rgb(255 255 255 / 30%);
+  border-color: rgba(15, 23, 42, 0.27);
   padding-top: 17px;
   margin-top: 24px;
 }
@@ -1211,15 +1211,15 @@ input[type="checkbox"] {
 }
 .connection-toolbar {
   background: var(--primary-soft);
-  border-color: #cdd3ff;
+  border-color: #051bbd;
 }
 .content-card,
 .setup {
-  box-shadow: 0 4px 20px rgb(31 49 110 / 4%);
+  box-shadow: 0 4px 20px rgba(31, 49, 110, 0.01);
 }
 .metric {
   background: var(--primary-soft);
-  border-color: #d7dcff;
+  border-color: #212631;
 }
 .metric > strong {
   color: var(--primary);
@@ -1240,12 +1240,12 @@ input[type="checkbox"] {
 .notice {
   color: var(--text);
   background: var(--primary-soft);
-  border-color: #cdd3ff;
+  border-color: #051bbd;
 }
 .error {
   color: var(--critical-text);
   background: var(--critical-soft);
-  border-color: #fecaca;
+  border-color: #ba0808;
 }
 .status-dot {
   background: var(--success);
@@ -1265,7 +1265,7 @@ input[type="checkbox"] {
 }
 .chat-message.user {
   background: var(--primary-soft);
-  border-color: #cdd3ff;
+  border-color: #051bbd;
 }
 .chat-message strong {
   color: var(--primary);
@@ -1329,7 +1329,7 @@ input[type="checkbox"] {
 }
 .login-complete {
   border-top: 5px solid var(--primary);
-  box-shadow: 0 10px 40px rgb(31 49 110 / 8%);
+  box-shadow: 0 10px 40px rgba(31, 49, 110, 0.02);
 }
 .login-complete .brand {
   color: var(--primary);
@@ -1490,8 +1490,8 @@ input[type="checkbox"] {
 }
 
 .terminal-log {
-  background: #0c0c0c;
-  color: #cccccc;
+  background: #ecedee;
+  color: #303748;
   font:
     12.5px/1.5 Consolas,
     "Cascadia Mono",
@@ -1506,33 +1506,33 @@ input[type="checkbox"] {
   word-break: break-word;
 }
 .term-time {
-  color: #767676;
+  color: #535865;
 }
 .term-status {
-  color: #16c60c;
+  color: #18b20f;
 }
 .term-src {
-  color: #3b78ff;
+  color: #053ebd;
 }
 .term-id {
-  color: #c19c00;
+  color: #bc9905;
 }
 .term-line.failed .term-status,
 .term-line.failed {
-  color: #f14c4c;
+  color: #b01212;
 }
 
 /* Tesseract 0.3 — task-focused workspace */
 :root {
-  --primary: #5556d9;
-  --primary-hover: #4142b5;
-  --primary-text: #4142b5;
-  --primary-soft: #efeffe;
-  --secondary: #f0cc66;
-  --surface-alt: #f5f6fa;
-  --text: #20273b;
-  --muted: #606a80;
-  --border: #e0e4ef;
+  --primary: #26279b;
+  --primary-hover: #35368c;
+  --primary-text: #35368c;
+  --primary-soft: #1b1f28;
+  --secondary: #ad8515;
+  --surface-alt: #1a1e28;
+  --text: #e8e9ea;
+  --muted: #535865;
+  --border: #222834;
   font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
   font-size: 14px;
 }
@@ -1540,14 +1540,14 @@ input[type="checkbox"] {
   grid-template-columns: 232px minmax(0, 1fr);
 }
 .sidebar {
-  background: #171d30;
-  color: #c6cde0;
+  background: #e9eaeb;
+  color: #2d3343;
   padding: 26px 16px;
   overflow-y: auto;
 }
 .sidebar .brand,
 .sidebar .brand small {
-  color: #f1f3ff;
+  color: #1a1e27;
 }
 .sidebar .brand {
   font-size: 15px;
@@ -1555,13 +1555,13 @@ input[type="checkbox"] {
 }
 .sidebar-section {
   margin: 28px 12px 4px;
-  color: #abb4cf;
+  color: #374053;
 }
 .sidebar nav {
   gap: 0;
 }
 .nav-group {
-  color: #a1abc7;
+  color: #3c455a;
   font-size: 10px;
   font-weight: 650;
   letter-spacing: 1.7px;
@@ -1570,7 +1570,7 @@ input[type="checkbox"] {
 .sidebar nav button {
   display: flex;
   width: 100%;
-  color: #d5dbef;
+  color: #252b38;
   background: transparent;
   border-radius: 8px;
   min-height: 40px;
@@ -1578,31 +1578,31 @@ input[type="checkbox"] {
   font-size: 13px;
 }
 .sidebar nav button:hover {
-  background: #262e48;
+  background: #e6e7e9;
   color: white;
 }
 .sidebar nav button.active {
-  background: #373b78;
-  color: #ffffff;
-  box-shadow: inset 3px 0 #aaaaff;
+  background: #393c76;
+  color: #171a22;
+  box-shadow: inset 3px 0 rgba(0, 0, 255, 0.062);
 }
 .sidebar nav button small {
-  background: #373f5c;
-  color: #e6e8ff;
-  border-color: #65708d;
+  background: #e4e5e7;
+  color: #1d212b;
+  border-color: #535865;
   margin-left: auto;
 }
 .sidebar-bottom {
-  color: #b2bcd8;
-  border-color: #343c53;
+  color: #333b4d;
+  border-color: #e5e6e8;
   margin-top: 28px;
 }
 .sidebar-bottom p,
 .version {
-  color: #a9b3ce;
+  color: #384154;
 }
 .topbar {
-  background: #ffffff;
+  background: #171a22;
   min-height: 64px;
   padding: 16px 32px;
   border-bottom: 1px solid var(--border);
@@ -1627,14 +1627,14 @@ input[type="checkbox"] {
   max-width: 720px;
 }
 .workspace-label {
-  background: #e9edf5;
-  color: #4a5570;
+  background: #1f232e;
+  color: #535865;
   border-radius: 20px;
   letter-spacing: 0.8px;
 }
 .content-card {
   border-radius: 14px;
-  box-shadow: 0 3px 16px #18244205;
+  box-shadow: 0 3px 16px rgba(15, 23, 42, 0.001);
   padding: 28px;
 }
 h2,
@@ -1643,7 +1643,7 @@ h3 {
 }
 button.primary {
   border-color: var(--primary);
-  box-shadow: 0 2px 3px #3034a216;
+  box-shadow: 0 2px 3px rgba(48, 52, 162, 0.005);
 }
 button {
   min-height: 38px;
@@ -1651,7 +1651,7 @@ button {
 button:focus-visible,
 a:focus-visible,
 summary:focus-visible {
-  outline: 3px solid #8a8cf0;
+  outline: 3px solid #1a1da8;
   outline-offset: 3px;
 }
 .config-card,
@@ -1660,7 +1660,7 @@ summary:focus-visible {
   border-radius: 12px;
 }
 .connection-toolbar {
-  background: #f0f2f9;
+  background: #1c202a;
 }
 .multicloud-page,
 .cloud-result,
@@ -1696,7 +1696,7 @@ summary:focus-visible {
   gap: 16px;
 }
 .provider-card {
-  background: #f8f9fc;
+  background: #191d26;
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 20px;
@@ -1705,8 +1705,8 @@ summary:focus-visible {
   gap: 14px;
 }
 .provider-card:has(input[type="checkbox"]:checked) {
-  border-color: #8b8de0;
-  background: #f8f8ff;
+  border-color: #2c2e96;
+  background: #181c25;
 }
 .provider-card p {
   margin: 0;
@@ -1731,7 +1731,7 @@ summary:focus-visible {
   border: 1px solid var(--border);
   border-radius: 12px;
   margin: 24px 0;
-  background: #f7f8fc;
+  background: #191d26;
 }
 .coverage-panel > p {
   margin-bottom: 0;
@@ -1804,14 +1804,14 @@ summary:focus-visible {
 }
 .view-switch button[aria-pressed="true"] {
   background: var(--primary-soft);
-  border-color: #8283d8;
+  border-color: #313291;
   color: var(--primary-text);
 }
 .raw-data {
   max-height: 480px;
   overflow: auto;
-  background: #172033;
-  color: #e0e6f3;
+  background: #e9eaeb;
+  color: #212632;
   padding: 18px;
   border-radius: 8px;
   font-size: 12px;
@@ -1833,7 +1833,7 @@ summary:focus-visible {
   padding: 18px;
   border: 1px solid var(--border);
   border-radius: 10px;
-  background: #f8f9fd;
+  background: #191d25;
   overflow-wrap: anywhere;
 }
 .summary-grid h4 {
@@ -1953,7 +1953,7 @@ summary:focus-visible {
   align-items: center;
   gap: 10px;
   padding: 10px 8px;
-  color: #d4dcef;
+  color: #252b38;
   font-size: 13px;
   font-weight: 650;
   list-style: none;
@@ -1965,12 +1965,12 @@ summary:focus-visible {
 .nav-children {
   margin: 2px 0 8px 16px;
   padding-left: 12px;
-  border-left: 1px solid #3b435b;
+  border-left: 1px solid #e4e5e7;
 }
 .nav-subchildren {
   margin: 3px 0 10px 10px;
   padding-left: 12px;
-  border-left: 1px solid #454d65;
+  border-left: 1px solid #535865;
 }
 .sidebar nav.tree-nav button {
   font-size: 12px;
@@ -1980,7 +1980,7 @@ summary:focus-visible {
   white-space: normal;
 }
 .sidebar nav.tree-nav button.active {
-  background: #303b50;
+  background: #e5e6e8;
   color: white;
   box-shadow: none;
   font-weight: 700;
@@ -2004,7 +2004,7 @@ summary:focus-visible {
   color: var(--text);
 }
 .welcome-dialog::backdrop {
-  background: #10182bcc;
+  background: rgba(15, 23, 42, 0.5);
 }
 .welcome-dialog button {
   margin-top: 18px;
@@ -2029,8 +2029,8 @@ summary:focus-visible {
 .about-button {
   margin: 12px 0;
   background: transparent;
-  color: #c7cfe1;
-  border-color: #3b435b;
+  color: #2c3342;
+  border-color: #e4e5e7;
   font-size: 11px;
 }
 .help-topic {
@@ -2156,9 +2156,9 @@ summary:focus-visible {
 }
 .azure-ai-usage button:disabled {
   opacity: 0.72;
-  color: #454b5a;
-  background: #e9ebf1;
-  border-color: #d4d8e1;
+  color: #535865;
+  background: #20242f;
+  border-color: #292f3d;
 }
 
 @media (max-width: 650px) {
@@ -2208,9 +2208,9 @@ summary:focus-visible {
   }
 }
 .api-test-button {
-  background: #5b3fb1 !important;
-  border: 1px solid #9f88ee !important;
-  color: #fff !important;
+  background: #4b358d !important;
+  border: 1px solid #3b1ca6 !important;
+  color: #171a22 !important;
   font-weight: 700;
   margin: 10px 0 14px;
   min-height: 44px;
@@ -2218,20 +2218,20 @@ summary:focus-visible {
   box-shadow: 0 3px 12px #0003;
 }
 .api-test-button:hover:not(:disabled) {
-  background: #7052c9 !important;
-  border-color: #c3b4ff !important;
+  background: #493191 !important;
+  border-color: #2a05bd !important;
 }
 .api-test-button:focus-visible {
-  outline: 3px solid #d7cbff;
+  outline: 3px solid #2f05bd;
   outline-offset: 3px;
 }
 :root[data-theme="light"] .api-test-button {
-  background: #49358f !important;
-  border-color: #392878 !important;
+  background: #49378b !important;
+  border-color: #3a2a76 !important;
 }
 :root[data-theme="light"] .api-test-button:hover:not(:disabled) {
-  background: #6048ad !important;
-  border-color: #49358f !important;
+  background: #4d3b87 !important;
+  border-color: #49378b !important;
 }
 .api-result-panel {
   border: 1px solid var(--border);
@@ -2408,16 +2408,16 @@ summary:focus-visible {
   padding: 5px 10px;
 }
 .api-result-state--complete {
-  background: #164b36;
-  color: #b7f4d3;
+  background: #174a36;
+  color: #1da55b;
 }
 .api-result-state--partial {
-  background: #59420f;
-  color: #ffdf8d;
+  background: #574111;
+  color: #bd8905;
 }
 .api-result-state--unavailable {
-  background: #5b252b;
-  color: #ffd1d5;
+  background: #5a262c;
+  color: #222733;
 }
 .api-result-meta {
   border-block: 1px solid var(--border);
@@ -2492,16 +2492,16 @@ summary:focus-visible {
   outline-offset: 3px;
 }
 :root[data-theme="light"] .api-result-state--complete {
-  background: #dcf7e9;
-  color: #145b3a;
+  background: #212632;
+  color: #16593a;
 }
 :root[data-theme="light"] .api-result-state--partial {
-  background: #fff1c7;
-  color: #634900;
+  background: #bd8f05;
+  color: #614802;
 }
 :root[data-theme="light"] .api-result-state--unavailable {
-  background: #ffe1e4;
-  color: #75232c;
+  background: #1e232d;
+  color: #73252e;
 }
 @media (max-width: 760px) {
   .api-query-controls {

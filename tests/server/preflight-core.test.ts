@@ -127,3 +127,22 @@ if ((Get-PreflightCheckState -Category 'Rede' -NetworkState 'BLOQUEADO') -ne 'BL
   expect(result.stdout + result.stderr).not.toContain("private-query");
   expect(result.stdout + result.stderr).not.toContain("secret-marker");
 }, 25_000);
+
+it.skipIf(!windows)("validates Node.js versions semantically (> 22.21.0)", () => {
+  const script = String.raw`
+$ErrorActionPreference = 'Stop'
+Import-Module $env:TESSERACT_PREFLIGHT_MODULE -Force
+$cases = [ordered]@{ 'v22.20.0'=$false; 'v22.21.0'=$false; 'v22.21.1'=$true; 'v22.22.0'=$true; 'v23.0.0'=$true; 'v24.0.0'=$true; 'v24.6.0'=$true; 'v26.1.0'=$true; 'v22.100.0'=$true; 'v9.99.99'=$false; 'lixo'=$false }
+foreach ($c in $cases.GetEnumerator()) {
+  $actual = Test-NodeVersionSupported -VersionText $c.Key
+  if ($actual -ne $c.Value) { throw ($c.Key + ' => ' + $actual) }
+}
+'ok'
+`;
+  const result = spawnSync(powershell, ["-NoProfile", "-NonInteractive", "-Command", script], {
+    encoding: "utf8",
+    env: { ...process.env, TESSERACT_PREFLIGHT_MODULE: new URL("../../scripts/preflight-core.psm1", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1") },
+  });
+  expect(result.stderr).toBe("");
+  expect(result.stdout.trim()).toBe("ok");
+});

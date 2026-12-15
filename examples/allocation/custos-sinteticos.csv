@@ -1,0 +1,8 @@
+id;period;currency;amount;application;resourceGroup;environment;costCenterTag
+r1;2026-11;BRL;1000,00;portal-clientes;rg-portal;prod;CC-100
+r2;2026-11;BRL;333,33;portal-clientes;rg-portal;hml;
+r3;2026-11;BRL;250,10;analytics;rg-dados;prod;
+r4;2026-11;USD;120.50;analytics;rg-dados;prod;
+r5;2026-11;BRL;99,99;rede-compartilhada;rg-rede;prod;
+r6;2026-11;BRL;45,00;app-desconhecida;rg-legado;prod;
+r7;2026-12;BRL;10,01;portal-clientes;rg-portal;prod;CC-100

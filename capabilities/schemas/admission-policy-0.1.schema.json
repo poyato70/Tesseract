@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:tesseract:admission-policy:0.1",
+  "title": "Política de admissão v0.1",
+  "description": "Regras que um consumidor aplica antes de aceitar um pacote. Pertence ao runtime consumidor, não ao Tesseract.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "requireRealEvidence", "maxEvidenceAgeDays", "allowedEnvironments"],
+  "properties": {
+    "schemaVersion": { "const": "0.1.0" },
+    "requireRealEvidence": { "type": "boolean" },
+    "maxEvidenceAgeDays": { "type": "integer", "minimum": 1, "maximum": 730 },
+    "allowedEnvironments": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "enum": ["synthetic", "engineering", "real-authorized"] }
+    },
+    "allowedIntegrations": { "type": "array", "items": { "type": "string", "maxLength": 120 } }
+  }
+}

@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tesseract · Protótipo Obsidian Workbench</title>
+<meta name="claude:search" content="Protótipo navegável de uma estação de trabalho de engenharia FinOps com tema escuro e claro. Mostra Home, mapa de ecossistema com inspetor, rastreamento de atividades em replay, assistente contextual com mascote, paleta de comandos Ctrl+K e tela Sobre. Dados ilustrativos.">
+<script>
+// Tema aplicado antes da primeira pintura (ADR-010).
+(function(){var t=localStorage.getItem('tesseract-theme')||'auto';var d=t==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;document.documentElement.dataset.theme=d;document.documentElement.dataset.pref=t;})();
+</script>
+<style>
+:root[data-theme=dark]{--bg:#080B10;--surface:#101620;--elev:#171F2B;--border:#273343;--text:#E6EDF5;--muted:#94A3B8;--accent:#34D399;--on-accent:#04281A;--info:#38BDF8;--ai:#A78BFA;--warn:#FBBF24;--crit:#F87171;--focus:#38BDF8;--glass:rgba(16,22,32,.78);--edge:#3B4A5E}
+:root[data-theme=light]{--bg:#F3F0EA;--surface:#F8F6F1;--elev:#FFFFFF;--border:#D9D3C7;--text:#1D2420;--muted:#4F5B55;--accent:#0B6B47;--on-accent:#FFFFFF;--info:#0B5D8A;--ai:#5B3FB8;--warn:#8A5A00;--crit:#B42318;--focus:#0A7D52;--glass:rgba(248,246,241,.86);--edge:#B9B2A4}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:14px/1.5 "Segoe UI Variable","Inter",system-ui,sans-serif}
+.mono{font-family:"Cascadia Code","JetBrains Mono",ui-monospace,monospace;font-size:12.5px}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.app{display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:48px 1fr 26px;height:100vh}
+/* Rail */
+.rail{grid-row:1/4;background:var(--surface);border-right:1px solid var(--border);width:56px;transition:width .14s ease;display:flex;flex-direction:column;overflow:hidden;z-index:5}
+.rail.expanded{width:232px}
+.logo{height:48px;display:flex;align-items:center;gap:10px;padding:0 14px;border:0;background:none;cursor:pointer;width:100%;text-align:left}
+.logo svg{flex:none}
+.logo b{letter-spacing:.14em;font-size:12px;white-space:nowrap}
+.nav{list-style:none;margin:4px 0;padding:0;flex:1}
+.nav li button{display:flex;align-items:center;gap:12px;width:100%;padding:9px 18px;border:0;background:none;cursor:pointer;white-space:nowrap;border-left:3px solid transparent;color:var(--muted)}
+.nav li button:hover{background:var(--elev);color:var(--text)}
+.nav li button[aria-current=page]{border-left-color:var(--accent);color:var(--text);font-weight:600;background:var(--elev)}
+.nav .grp{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:12px 18px 4px;white-space:nowrap;opacity:0}
+.rail.expanded .grp{opacity:1}
+.nav .sub{display:none;padding-left:48px!important;font-size:13px}
+.rail.expanded .sub{display:flex}
+.pin{border:0;background:none;padding:12px 18px;cursor:pointer;color:var(--muted);text-align:left;white-space:nowrap}
+.ico{width:20px;height:20px;flex:none}
+.rail:not(.expanded) .nav span,.rail:not(.expanded) .logo b,.rail:not(.expanded) .pin span{display:none}
+/* Top bar */
+.top{grid-column:2/4;display:flex;align-items:center;gap:12px;padding:0 16px;border-bottom:1px solid var(--border);background:var(--surface)}
+.crumb{display:flex;gap:6px;align-items:center;color:var(--muted);flex:1;min-width:0}
+.crumb a{color:var(--text);text-decoration:none}.crumb a:hover{text-decoration:underline}
+.crumb span[aria-current]{color:var(--text);font-weight:600}
+.k{border:1px solid var(--border);background:var(--bg);border-radius:8px;padding:5px 10px;color:var(--muted);cursor:pointer;min-width:240px;text-align:left}
+.k kbd{float:right;font-family:inherit;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 5px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:999px;padding:3px 10px;font-size:12.5px;color:var(--muted);background:none}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.tessbtn{display:flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:999px;padding:2px 12px 2px 2px;background:var(--elev);cursor:pointer}
+.tessbtn img{width:28px;height:28px;border-radius:50%}
+select{background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:4px}
+/* Main */
+main{grid-column:2;overflow:auto;padding:28px 32px;position:relative}
+.side{grid-column:3;grid-row:2;display:flex;overflow:hidden}
+.panel{width:360px;border-left:1px solid var(--border);background:var(--surface);display:flex;flex-direction:column;overflow:auto}
+.panel[hidden]{display:none}
+.panel header{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--border)}
+.panel header h2{font-size:14px;margin:0;flex:1}
+.x{border:0;background:none;cursor:pointer;color:var(--muted);font-size:18px}
+.status{grid-column:2/4;display:flex;gap:16px;align-items:center;padding:0 16px;border-top:1px solid var(--border);background:var(--surface);color:var(--muted);font-size:12px}
+.status .egg{border:0;background:none;color:var(--muted);cursor:pointer;margin-left:auto;font-size:12px}
+.status .egg:hover{opacity:1;color:var(--accent)}
+.synthetic{display:inline-block;font-size:11px;color:var(--warn);border:1px dashed var(--warn);border-radius:4px;padding:0 6px;margin-left:8px}
+h1{font-size:22px;margin:0 0 4px;font-weight:600}
+.lead{color:var(--muted);margin:0 0 24px}
+/* Home */
+.home{max-width:980px}
+.attn{display:flex;gap:12px;align-items:center;border:1px solid var(--warn);border-radius:10px;padding:12px 16px;margin-bottom:24px}
+.attn b{color:var(--warn)}
+.entries{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:28px}
+.entry{border:1px solid var(--border);border-radius:12px;padding:16px;background:var(--surface);cursor:pointer;text-align:left}
+.entry:hover{border-color:var(--accent)}
+.entry h3{margin:8px 0 2px;font-size:15px}.entry p{margin:0;color:var(--muted);font-size:13px}
+.entry.primary{grid-row:span 2;background:linear-gradient(160deg,var(--surface),var(--elev))}
+.recent{list-style:none;padding:0;margin:0;border-top:1px solid var(--border)}
+.recent li{display:flex;gap:12px;padding:10px 4px;border-bottom:1px solid var(--border)}
+.recent time{color:var(--muted);margin-left:auto}
+h2.sec{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 8px}
+/* Map */
+.toolbar{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:none;padding:6px 12px;cursor:pointer;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--elev);color:var(--text);font-weight:600}
+.seg button:disabled{opacity:.45;cursor:not-allowed}
+.canvas{border:1px solid var(--border);border-radius:12px;background:radial-gradient(circle at 1px 1px,var(--border) 1px,transparent 0) 0 0/24px 24px,var(--bg);height:calc(100vh - 230px);min-height:460px;position:relative;overflow:hidden}
+svg.map{width:100%;height:100%}
+.node{cursor:pointer}
+.node .shape{fill:var(--surface);stroke:var(--edge);stroke-width:1.5}
+.node.sel .shape{stroke:var(--accent);stroke-width:2.5}
+.node text{fill:var(--text);font-size:12px;text-anchor:middle}
+.node .meta{fill:var(--muted);font-size:10.5px}
+.node:focus-visible .shape{stroke:var(--focus);stroke-width:3}
+.edge{stroke:var(--edge);stroke-width:1.4;fill:none}
+.edge.async{stroke-dasharray:5 4}.edge.data{stroke-dasharray:1.5 4}
+.edge.live{stroke:var(--info);stroke-width:2.2}
+.zone{fill:none;stroke:var(--border);stroke-dasharray:6 5}
+.zone-l{fill:var(--muted);font-size:11px;letter-spacing:.06em}
+.legend{position:absolute;left:12px;bottom:12px;background:var(--glass);backdrop-filter:blur(12px);border:1px solid var(--border);border-radius:10px;padding:8px 12px;font-size:12px;display:grid;grid-template-columns:auto auto;gap:4px 10px}
+.pulse{fill:var(--info)}
+@media (prefers-reduced-motion: reduce){.pulse{display:none}}
+.tabs{display:flex;border-bottom:1px solid var(--border)}
+.tabs button{border:0;background:none;padding:8px 12px;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent}
+.tabs button[aria-selected=true]{color:var(--text);border-bottom-color:var(--accent)}
+.ins{padding:16px}
+.ins dl{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;margin:0}
+.ins dt{color:var(--muted)}.ins dd{margin:0}
+.badge{display:inline-flex;gap:4px;align-items:center;border:1px solid var(--border);border-radius:4px;padding:0 6px;font-size:12px}
+.ok{color:var(--accent)}.bad{color:var(--crit)}.warn{color:var(--warn)}
+pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px;overflow:auto}
+/* Trace */
+.steps{list-style:none;padding:0;margin:12px 0 0}
+.steps li button{display:grid;grid-template-columns:22px 1fr auto;gap:8px;width:100%;text-align:left;border:0;border-left:2px solid var(--border);background:none;padding:6px 10px;cursor:pointer}
+.steps li button[aria-current=step]{border-left-color:var(--info);background:var(--elev)}
+/* Tess */
+.tess{width:400px;resize:horizontal;min-width:320px;max-width:640px;direction:rtl}
+.tess>*{direction:ltr}
+.tess .hero{display:flex;gap:12px;align-items:center;padding:16px}
+.tess .hero img{width:56px;height:56px}
+.ctx{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 12px}
+.ctx .chip{color:var(--ai);border-color:var(--ai)}
+.msgs{flex:1;padding:0 16px;overflow:auto}
+.msg{border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin:8px 0;background:var(--bg)}
+.msg .kind{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ai)}
+.msg.me{background:var(--elev);margin-left:40px}
+.sugs{display:flex;flex-direction:column;gap:6px;padding:8px 16px}
+.sugs button{text-align:left;border:1px solid var(--border);border-radius:8px;background:none;padding:6px 10px;cursor:pointer;color:var(--muted)}
+.compose{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--border)}
+.compose input{flex:1;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px}
+.btn{border:0;border-radius:8px;padding:8px 14px;background:var(--accent);color:var(--on-accent);font-weight:600;cursor:pointer}
+.ghost{border:1px solid var(--border);border-radius:8px;padding:6px 12px;background:none;cursor:pointer}
+/* Palette */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;justify-content:center;align-items:flex-start;padding-top:12vh;z-index:20}
+.overlay[hidden]{display:none}
+.palette{width:620px;background:var(--glass);backdrop-filter:blur(14px);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.palette input{width:100%;border:0;border-bottom:1px solid var(--border);background:none;color:var(--text);padding:14px 16px;font-size:15px}
+.palette ul{list-style:none;margin:0;padding:6px;max-height:360px;overflow:auto}
+.palette li{display:flex;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer}
+.palette li[aria-selected=true]{background:var(--elev)}
+.palette li small{margin-left:auto;color:var(--muted)}
+/* About */
+.about{max-width:760px}
+.about .id{display:flex;gap:20px;align-items:center;margin-bottom:20px}
+.about table{width:100%;border-collapse:collapse}
+.about td{padding:6px 8px;border-bottom:1px solid var(--border)}
+.about td:first-child{color:var(--muted);width:240px}
+details{border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin:12px 0;background:var(--surface)}
+summary{cursor:pointer;font-weight:600}
+/* Splash */
+.splash{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:30;pointer-events:none;transition:opacity .3s}
+.splash[hidden]{display:none}
+.splash .t{letter-spacing:.4em;font-weight:600}
+.splash line{stroke:var(--accent);stroke-width:1.4;stroke-dasharray:1;stroke-dashoffset:1;animation:draw .5s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion: reduce){.splash line{animation:none;stroke-dashoffset:0}}
+.egg-layer{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.7);z-index:25;color:#E6EDF5;font-size:28px;letter-spacing:.3em;cursor:pointer}
+.egg-layer[hidden]{display:none}
+@media (max-width:1180px){.panel{position:fixed;right:0;top:48px;bottom:26px;z-index:8;box-shadow:-8px 0 24px rgba(0,0,0,.25)}}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="rail" id="rail" aria-label="Navegação principal">
+    <button class="logo" id="logo" title="Sobre o Tesseract" aria-label="Sobre o Tesseract">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5"><rect x="3" y="6" width="12" height="12"/><rect x="9" y="3" width="12" height="12"/><path d="M3 6l6-3M15 6l6-3M3 18l6-3M15 18l6-3"/></svg>
+      <b>TESSERACT</b>
+    </button>
+    <ul class="nav" id="nav"></ul>
+    <button class="pin" id="pin" aria-pressed="false" aria-label="Fixar menu">⇥ <span>Fixar menu</span></button>
+  </nav>
+  <header class="top">
+    <nav class="crumb" id="crumb" aria-label="Você está em"></nav>
+    <button class="k" id="kbtn">Buscar funções, MCPs, tools… <kbd>Ctrl K</kbd></button>
+    <span class="chip" title="Identidade ativa nesta sessão"><span class="dot"></span>sp-finops-reader</span>
+    <span class="chip" title="Conexões MCP ativas">2 MCP</span>
+    <select id="theme" aria-label="Tema"><option value="auto">Automático</option><option value="light">Claro</option><option value="dark">Noturno</option></select>
+    <button class="tessbtn" id="tessbtn" aria-expanded="false" aria-controls="tess"><img src="assets/Mascote_Tess_idle.png" alt=""><span>Tess</span></button>
+  </header>
+  <main id="main" tabindex="-1"></main>
+  <div class="side">
+    <aside class="panel" id="inspector" hidden aria-label="Inspetor contextual"></aside>
+    <aside class="panel tess" id="tess" hidden aria-label="Tess, assistente contextual">
+      <header><h2>Tess · Assistência de IA</h2><button class="x" data-close="tess" aria-label="Fechar Tess">×</button></header>
+      <div class="hero"><img id="tessimg" src="assets/Mascote_Tess_idle.png" alt="Tess"><div><b>Posso explicar o que está nesta tela.</b><br><small class="warn" id="tessavail"></small></div></div>
+      <div class="ctx" id="ctx" aria-label="Contexto que será enviado"></div>
+      <div class="msgs" id="msgs" aria-live="polite"></div>
+      <div class="sugs" id="sugs"></div>
+      <form class="compose" id="compose"><input id="q" aria-label="Pergunte à Tess" placeholder="Pergunte sobre esta tela…"><button class="btn">Enviar</button></form>
+    </aside>
+  </div>
+  <footer class="status">
+    <span>v2.1.0-rc.1 · build ff4ef5d</span><span>Local · Windows</span><span class="mono">Node v24.x</span>
+    <span>Dados deste protótipo são ilustrativos</span>
+    <button class="egg" id="egg">Viemos em paz</button>
+  </footer>
+</div>
+<div class="overlay" id="pal" hidden><div class="palette" role="dialog" aria-label="Paleta de comandos"><input id="palq" aria-label="Buscar" placeholder="Digite para buscar…" role="combobox" aria-controls="pallist" aria-expanded="true"><ul id="pallist" role="listbox"></ul></div></div>
+<div class="splash" id="splash" hidden aria-hidden="true">
+  <svg width="140" height="140" viewBox="0 0 140 140"><g id="cube"></g></svg>
+  <div class="t">TESSERACT</div><small class="mono" style="color:var(--muted)">v2.1.0-rc.1 · carregando configuração</small>
+</div>
+<div class="egg-layer" id="egglayer" hidden role="dialog" aria-label="Viemos em paz">VIEMOS EM PAZ</div>
+<script>
+const $=s=>document.querySelector(s);
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const tessAvailable=true; // protótipo: altere para false para ver o estado indisponível
+const icons={home:'M3 11l9-7 9 7v9h-6v-6H9v6H3z',map:'M12 2l9 5v10l-9 5-9-5V7z',search:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-5-5',build:'M4 20l7-7M14 4l6 6-8 8-6-6z',gov:'M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z',cfg:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3',trace:'M3 12h4l3-8 4 16 3-8h4'};
+const nav=[
+ {id:'home',label:'Home',icon:'home'},
+ {grp:'Explorar'},
+ {id:'mapa',label:'Mapa do ecossistema',icon:'map'},
+ {id:'explorer',label:'FinOps Explorer',icon:'search',stub:true},
+ {id:'trace',label:'Rastreamento',icon:'trace'},
+ {grp:'Construir'},
+ {id:'conexoes',label:'Conexões & Inspector',icon:'build',stub:true},
+ {id:'alocacao',label:'Alocação de custos',sub:true,stub:true},
+ {grp:'Governar'},
+ {id:'governanca',label:'Governança',icon:'gov',stub:true},
+ {grp:''},
+ {id:'config',label:'Configurações',icon:'cfg',stub:true},
+ {id:'about',label:'Sobre',sub:true}];
+const crumbs={home:[],mapa:['Explorar','Mapa do ecossistema'],trace:['Explorar','Mapa do ecossistema','Rastreamento'],about:['Configurações','Sobre'],explorer:['Explorar','FinOps Explorer'],conexoes:['Construir','Conexões & Inspector'],alocacao:['Construir','Capabilities','Alocação de custos'],governanca:['Governar','Governança'],config:['Configurações']};
+const crumbLinks={'Mapa do ecossistema':'mapa','Configurações':'config'};
+const ico=n=>`<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="${icons[n]||icons.home}"/></svg>`;
+function renderNav(cur){$('#nav').innerHTML=nav.map(n=>n.grp!==undefined?`<li class="grp" aria-hidden="true">${n.grp}</li>`:`<li><button class="${n.sub?'sub':''}" data-go="${n.id}" ${n.id===cur?'aria-current="page"':''} title="${n.label}">${n.icon?ico(n.icon):''}<span>${n.label}</span></button></li>`).join('');}
+function renderCrumb(cur){const c=crumbs[cur]||[];const parts=[cur==='home'?'<span aria-current="page">Home</span>':'<a href="#home">Home</a>'];c.forEach((x,i)=>{const last=i===c.length-1;parts.push('›');parts.push(last?`<span aria-current="page">${x}</span>`:crumbLinks[x]?`<a href="#${crumbLinks[x]}">${x}</a>`:`<span>${x}</span>`);});$('#crumb').innerHTML=parts.join(' ');}
+// ---------- Dados ilustrativos (nunca usar na aplicação) ----------
+const entities=[
+ {id:'agent',kind:'Agente de IA',name:'Agente FinOps',x:430,y:110,shape:'star'},
+ {id:'llm',kind:'LLM',name:'Modelo corporativo',x:640,y:110,shape:'core'},
+ {id:'id',kind:'Identidade',name:'sp-finops-reader',x:160,y:110,shape:'idk'},
+ {id:'gw',kind:'MCP Gateway',name:'Gateway local',x:430,y:270,shape:'hex2'},
+ {id:'adv',kind:'Servidor MCP',name:'Azure Advisor',x:270,y:420,shape:'hex',tools:7,state:'ok'},
+ {id:'full',kind:'Servidor MCP',name:'azure-full',x:590,y:420,shape:'hex',tools:38,state:'ok'},
+ {id:'cap',kind:'Capability',name:'Recomendações de custo',x:160,y:270,shape:'dia'},
+ {id:'guard',kind:'Guardrail',name:'Somente leitura',x:700,y:270,shape:'shield'},
+ {id:'arm',kind:'API',name:'Azure Resource Manager',x:430,y:560,shape:'api'}];
+const edges=[['id','gw','sync'],['agent','gw','sync'],['agent','llm','sync'],['gw','adv','sync'],['gw','full','sync'],['adv','arm','sync'],['full','arm','sync'],['cap','adv','sync'],['guard','gw','async'],['gw','llm','data']];
+const E=Object.fromEntries(entities.map(e=>[e.id,e]));
+function shape(e){const{x,y}=e;switch(e.shape){
+ case 'hex':return poly(x,y,30,6);case 'hex2':return poly(x,y,34,6)+poly(x,y,26,6,'shape');
+ case 'dia':return `<path class="shape" d="M${x} ${y-30}L${x+30} ${y}L${x} ${y+30}L${x-30} ${y}Z"/>`;
+ case 'star':{let p='';for(let i=0;i<10;i++){const r=i%2?14:32,a=Math.PI/5*i-Math.PI/2;p+=(i?'L':'M')+(x+r*Math.cos(a)).toFixed(1)+' '+(y+r*Math.sin(a)).toFixed(1);}return `<path class="shape" d="${p}Z"/>`;}
+ case 'core':return `<circle class="shape" cx="${x}" cy="${y}" r="26"/><circle cx="${x}" cy="${y}" r="10" fill="var(--ai)" opacity=".85"/>`;
+ case 'shield':return `<path class="shape" d="M${x} ${y-30}l24 9v14c0 14-11 24-24 29-13-5-24-15-24-29v-14z"/>`;
+ case 'idk':return `<circle class="shape" cx="${x}" cy="${y}" r="28"/><circle cx="${x}" cy="${y-6}" r="7" fill="none" stroke="var(--text)"/><path d="M${x-11} ${y+14}c3-9 19-9 22 0" fill="none" stroke="var(--text)"/>`;
+ case 'api':return `<rect class="shape" x="${x-40}" y="${y-22}" width="80" height="44" rx="10"/>`;}}
+function poly(x,y,r,n,c='shape'){let p='';for(let i=0;i<n;i++){const a=Math.PI*2/n*i;p+=(i?'L':'M')+(x+r*Math.cos(a)).toFixed(1)+' '+(y+r*Math.sin(a)).toFixed(1);}return `<path class="${c}" d="${p}Z"/>`;}
+let selected=null,mode='arq';
+function mapSvg(live){return `<svg class="map" viewBox="0 0 800 640" role="img" aria-label="Mapa do ecossistema; use a vista em lista para leitura sequencial">
+ <rect class="zone" x="20" y="40" width="760" height="320" rx="16"/><text class="zone-l" x="36" y="60">ZONA LOCAL · MÁQUINA DO USUÁRIO</text>
+ <rect class="zone" x="20" y="370" width="760" height="250" rx="16"/><text class="zone-l" x="36" y="390">AZURE · FRONTEIRA EXTERNA (expansível)</text>
+ ${edges.map(([a,b,k],i)=>`<path id="e${i}" class="edge ${k} ${live&&live.includes(i)?'live':''}" d="M${E[a].x} ${E[a].y}L${E[b].x} ${E[b].y}"/>`).join('')}
+ ${entities.map(e=>`<g class="node ${selected===e.id?'sel':''}" data-id="${e.id}" tabindex="0" role="button" aria-label="${e.kind}: ${e.name}${e.state?', conectado':''}">${shape(e)}<text x="${e.x}" y="${e.y+50}">${e.name}</text>${e.tools?`<text class="meta" x="${e.x}" y="${e.y+64}">● conectado · ${e.tools} tools</text>`:''}</g>`).join('')}
+ ${live&&!reduced?`<circle class="pulse" r="5"><animateMotion dur="1.6s" repeatCount="indefinite"><mpath href="#e${live[live.length-1]}"/></animateMotion></circle>`:''}
+</svg>`;}
+function legend(){return `<div class="legend" aria-label="Legenda"><span>✦</span><span>Agente</span><span>⬡</span><span>Servidor MCP</span><span>⬢⬡</span><span>Gateway MCP</span><span>◆</span><span>Capability</span><span>⛨</span><span>Guardrail</span><span>— – ·</span><span>síncrona · assíncrona · dados</span></div>`;}
+// ---------- Inspetor ----------
+function inspect(id,tab='resumo'){selected=id;const e=E[id];const ins=$('#inspector');ins.hidden=false;
+ const body={resumo:`<dl><dt>Tipo</dt><dd>${e.kind}</dd><dt>Estado</dt><dd>${e.state?'<span class="ok">● Conectado</span>':'<span class="badge">declarado</span>'}</dd>${e.tools?`<dt>Tools</dt><dd>${e.tools} descobertas</dd><dt>Identidade</dt><dd>sp-finops-reader <small>(compartilhada com outra conexão)</small></dd>`:''}</dl><p><button class="ghost" data-ask="Explique o componente selecionado.">Perguntar à Tess</button></p>`,
+ relacoes:`<ul>${edges.filter(x=>x.includes(id)).map(([a,b,k])=>`<li>${E[a].name} → ${E[b].name} <small>(${k==='sync'?'chamada síncrona':k==='async'?'telemetria assíncrona':'publicação de dados'})</small></li>`).join('')}</ul>`,
+ atividade:`<p>Últimas execuções observadas aparecem aqui.</p><button class="ghost" data-go="trace">Abrir rastreamento</button>`,
+ tecnico:`<pre class="mono">{\n  "id": "${id}",\n  "kind": "${e.kind}",\n  "transport": "${e.tools?'stdio':'—'}",\n  "secret": "••••••• (mascarado)"\n}</pre>`}[tab];
+ ins.innerHTML=`<header><h2>${e.name}</h2><button class="x" data-close="inspector" aria-label="Fechar inspetor">×</button></header><div class="tabs" role="tablist">${['resumo','relacoes','atividade','tecnico'].map(t=>`<button role="tab" data-tab="${t}" aria-selected="${t===tab}">${{resumo:'Resumo',relacoes:'Relações',atividade:'Atividade',tecnico:'Técnico'}[t]}</button>`).join('')}</div><div class="ins">${body}</div>`;
+ if(location.hash==='#mapa')$('.canvas').innerHTML=mapSvg()+legend();updateCtx();}
+// ---------- Páginas ----------
+const pages={
+home:()=>`<div class="home"><h1>Boa tarde. Workspace <b>FinOps Corporativo</b></h1><p class="lead">Ambiente local · identidade sp-finops-reader · 2 conexões MCP ativas<span class="synthetic">ilustrativo</span></p>
+ <div class="attn" role="status"><b>⚠ Atenção</b><span>O secret de <b>sp-finops-reader</b> expira em 9 dias.</span><button class="ghost" style="margin-left:auto">Ver credencial</button></div>
+ <div class="entries"><button class="entry primary" data-go="mapa">${ico('map')}<h3>Mapa do ecossistema</h3><p>Como agentes, MCPs, identidades e APIs se relacionam. Comece por aqui.</p></button>
+ <button class="entry" data-go="explorer">${ico('search')}<h3>FinOps Explorer</h3><p>Custos, orçamentos e recursos.</p></button>
+ <button class="entry" data-go="conexoes">${ico('build')}<h3>Conexões & Inspector</h3><p>MCPs, tools e credenciais.</p></button>
+ <button class="entry" data-go="trace">${ico('trace')}<h3>Investigar atividade</h3><p>Rastreie uma chamada etapa a etapa.</p></button>
+ <button class="entry" data-go="governanca">${ico('gov')}<h3>Governança</h3><p>Políticas e capabilities.</p></button></div>
+ <h2 class="sec">Continuar</h2><ul class="recent"><li>Teste de tool <b>advisor_recommendation_list</b> em Azure Advisor<time>há 12 min</time></li><li>Consulta de custos por tag <b>centro-de-custo</b><time>ontem</time></li><li>Revisão da capability <b>Recomendações de custo</b><time>ontem</time></li></ul></div>`,
+mapa:()=>`<h1>Mapa do ecossistema</h1><p class="lead">Topologia declarada. Selecione um elemento para ver detalhes.<span class="synthetic">ilustrativo</span></p>
+ <div class="toolbar"><div class="seg" role="group" aria-label="Modo"><button aria-pressed="${mode==='arq'}" data-mode="arq">Arquitetura</button><button aria-pressed="false" data-go="trace">Rastreamento</button><button disabled title="Requer dados de dependência">Impacto</button><button disabled title="Requer dados de custo por componente">FinOps</button></div><div class="seg"><button aria-pressed="true">Grafo</button><button aria-pressed="false" data-go="mapalista">Lista</button></div></div>
+ <div class="canvas">${mapSvg()+legend()}</div>`,
+mapalista:()=>`<h1>Mapa do ecossistema · lista</h1><p class="lead">Mesma informação do grafo, em leitura sequencial.</p><ul role="tree">${entities.map(e=>`<li role="treeitem" aria-level="1"><button class="ghost" data-insp="${e.id}">${e.kind}: <b>${e.name}</b></button> ${edges.filter(x=>x[0]===e.id).map(x=>'→ '+E[x[1]].name).join(', ')}</li>`).join('')}</ul>`,
+trace:()=>{const steps=[['1','Pedido do usuário','Agente FinOps',[1],'0 ms'],['2','Política aplicada: somente leitura','Guardrail',[8],'—'],['3','tools/call advisor_recommendation_list','Azure Advisor',[3],'—'],['4','GET /providers/Microsoft.Advisor','ARM',[5],'—'],['5','Resposta resumida ao modelo','LLM',[9,2],'—']];const cur=+(sessionStorage.step||0);return `<h1>Rastreamento · atividade act-7f3c</h1><p class="lead">Replay de uma execução registrada <span class="synthetic">REPLAY ilustrativo — não é uma chamada em tempo real</span></p>
+ <div style="display:grid;grid-template-columns:1fr 300px;gap:16px"><div class="canvas" style="height:520px">${mapSvg(steps[cur][3])+legend()}</div>
+ <div><div class="toolbar"><button class="ghost" id="prev">◀ Passo</button><button class="ghost" id="play">${reduced?'Passo a passo':'▶ Reproduzir'}</button><button class="ghost" id="next">Passo ▶</button></div>
+ <ol class="steps">${steps.map((s,i)=>`<li><button data-step="${i}" ${i===cur?'aria-current="step"':''}><span>${s[0]}</span><span>${s[1]}<br><small class="mono">${s[2]}</small></span><small>${s[4]}</small></button></li>`).join('')}</ol>
+ <details><summary>Inspeção da etapa ${cur+1}</summary><dl class="ins" style="padding:8px 0"><dt>Correlação interna</dt><dd class="mono">req-12ab</dd><dt>Correlação externa</dt><dd class="mono">não disponível</dd><dt>Tentativas</dt><dd>1</dd><dt>Tokens</dt><dd>não disponível</dd><dt>Custo estimado</dt><dd>não disponível</dd><dt>Custo confirmado</dt><dd>não disponível</dd></dl></details></div></div>`;},
+about:()=>`<div class="about"><div class="id"><img src="assets/Mascote_Tess_idle.png" alt="Tess, mascote do Tesseract" width="96" height="96"><div><h1>Tesseract</h1><p class="lead" style="margin:0">FinOps Engineering &amp; Research Workbench: pesquisa, experimentação e validação de capacidades para o ecossistema FinOps.</p></div></div>
+ <table><tr><td>Versão</td><td class="mono">2.1.0-rc.1</td></tr><tr><td>Build / commit</td><td class="mono">ff4ef5d</td></tr><tr><td>Ambiente</td><td>Local · Windows x64</td></tr></table>
+ <details><summary>Informações técnicas</summary><table><tr><td>Node.js (em execução)</td><td class="mono">lido de process.version</td></tr><tr><td>npm</td><td class="mono">não disponível</td></tr><tr><td>Frontend</td><td class="mono">React 19.3.1 · Next 16.4.5 · Vite 8.3.5</td></tr><tr><td>Backend</td><td class="mono">Fastify 5.12.7</td></tr><tr><td>MCP SDK</td><td class="mono">@modelcontextprotocol/sdk 1.32.2</td></tr><tr><td>Autenticação</td><td class="mono">@azure/msal-node 7.1.2</td></tr><tr><td>Visualização</td><td class="mono">Recharts 3.10.1 · framer-motion 14.11.1</td></tr><tr><td>Testes</td><td class="mono">Vitest 5.0.5 · Playwright 1.64.1</td></tr><tr><td>Persistência</td><td>Arquivo local cifrado (ADR-005)</td></tr></table><small>Versões do package.json do repositório; na aplicação virão dos pacotes instalados.</small></details>
+ <details><summary>Licenças e atribuições</summary><p>Inventário completo gerado no build (nome, versão, licença, avisos).</p></details>
+ <p><button class="btn" id="copyenv">Copiar informações do ambiente</button> <button class="ghost" id="showsplash">Ver apresentação</button> <button class="ghost" id="egg2">Viemos em paz</button></p><p id="copied" role="status"></p></div>`};
+const stub=id=>`<h1>${nav.find(n=>n.id===id).label}</h1><p class="lead">Módulo existente, fora do escopo deste protótipo. Mantém rotas e funcionalidades atuais com o novo shell.</p>`;
+function route(){const id=(location.hash||'#home').slice(1);const p=pages[id]||(nav.find(n=>n.id===id)?()=>stub(id):pages.home);$('#main').innerHTML=p();renderNav(id==='mapalista'?'mapa':id);renderCrumb(id==='mapalista'?'mapa':id);if(id!=='mapa'&&id!=='mapalista')$('#inspector').hidden=true;updateCtx();bindTrace();}
+function bindTrace(){const go=d=>{sessionStorage.step=Math.max(0,Math.min(4,(+(sessionStorage.step||0))+d));route();};const n=$('#next'),p=$('#prev'),pl=$('#play');if(!n)return;n.onclick=()=>go(1);p.onclick=()=>go(-1);pl.onclick=()=>{if(reduced)return go(1);let i=0;const t=setInterval(()=>{go(1);if(++i>=4)clearInterval(t);},900);};}
+// ---------- Tess + WorkspaceContext ----------
+function workspaceContext(){const id=(location.hash||'#home').slice(1);const ctx={version:1,route:'/'+id,screen:{id,title:(nav.find(n=>n.id===id)||{label:'Home'}).label,purpose:{mapa:'explorar relações do ecossistema',trace:'investigar uma atividade',home:'orientação'}[id]||'módulo'},operationalState:{identity:{name:'sp-finops-reader',kind:'application'},mcpConnected:2}};if(selected&&!$('#inspector').hidden)ctx.selection={kind:E[selected].tools?'mcp':'entity',id:selected,label:E[selected].name};if(id==='trace')ctx.investigation={activityId:'act-7f3c',step:String(+(sessionStorage.step||0)+1)};return ctx;}
+function updateCtx(){const c=workspaceContext();window.__workspaceContext=c;$('#ctx').innerHTML=['Tela: '+c.screen.title,c.selection&&'Seleção: '+c.selection.label,c.investigation&&'Atividade '+c.investigation.activityId+' · etapa '+c.investigation.step].filter(Boolean).map(x=>`<span class="chip">${x}</span>`).join('');
+ const s={mapa:['Explique o componente selecionado.','Quais capacidades dependem deste MCP?','Por que esta conexão está indisponível?'],trace:['O que aconteceu nesta etapa?','Que política foi aplicada?'],home:['O que exige minha atenção?','Por onde começo?']}[c.screen.id]||['O que posso fazer nesta tela?'];$('#sugs').innerHTML=s.map(x=>`<button data-ask="${x}">${x}</button>`).join('');}
+function ask(q){if(!tessAvailable)return;$('#tess').hidden=false;$('#tessbtn').setAttribute('aria-expanded','true');const m=$('#msgs');m.insertAdjacentHTML('beforeend',`<div class="msg me">${q}</div>`);const img=$('#tessimg');if(!reduced)img.src='assets/Tess.gif';setTimeout(()=>{img.src='assets/Mascote_Tess_idle.png';const c=workspaceContext();m.insertAdjacentHTML('beforeend',`<div class="msg"><div class="kind">Explicação · protótipo</div>${c.selection?`<b>${c.selection.label}</b> é um elemento do tipo ${E[c.selection.id].kind}. `:''}No protótipo a resposta é simulada; na aplicação ela virá do agente configurado em Configurações › Assistência de IA, usando apenas o contexto mostrado acima.</div>`);m.scrollTop=m.scrollHeight;},reduced?0:1200);}
+// ---------- Command Palette ----------
+const cmds=[...nav.filter(n=>n.id).map(n=>({t:n.label,k:'Funcionalidade',go:n.id})),{t:'Azure Advisor',k:'MCP',insp:'adv'},{t:'azure-full',k:'MCP',insp:'full'},{t:'advisor_recommendation_list',k:'Tool',insp:'adv'},{t:'Recomendações de custo',k:'Capability',insp:'cap'},{t:'Tema noturno',k:'Configuração',theme:'dark'},{t:'Tema claro',k:'Configuração',theme:'light'},{t:'Perguntar à Tess',k:'Ação',tess:1},{t:'Sobre o Tesseract',k:'Ajuda',go:'about'}];
+let pi=0,pres=cmds;
+function openPal(){$('#pal').hidden=false;$('#palq').value='';filt();$('#palq').focus();}
+function filt(){const q=$('#palq').value.toLowerCase();pres=cmds.filter(c=>(c.t+' '+c.k).toLowerCase().includes(q));pi=0;drawPal();}
+function drawPal(){$('#pallist').innerHTML=pres.map((c,i)=>`<li role="option" data-i="${i}" aria-selected="${i===pi}">${c.t}<small>${c.k}</small></li>`).join('');}
+function runCmd(c){$('#pal').hidden=true;if(!c)return;if(c.go)location.hash=c.go;if(c.insp){location.hash='mapa';setTimeout(()=>inspect(c.insp),0);}if(c.theme)setTheme(c.theme);if(c.tess)toggleTess(true);}
+// ---------- Tema, rail, splash, easter egg ----------
+function setTheme(t){localStorage.setItem('tesseract-theme',t);const d=t==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;document.documentElement.dataset.theme=d;$('#theme').value=t;}
+function toggleTess(v){const t=$('#tess');t.hidden=v===undefined?!t.hidden:!v;$('#tessbtn').setAttribute('aria-expanded',String(!t.hidden));}
+function splash(force){if(!force&&sessionStorage.splashShown)return;sessionStorage.splashShown=1;const g=$('#cube');const P=[[30,50],[90,50],[90,110],[30,110],[50,30],[110,30],[110,90],[50,90]];g.innerHTML=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]].map(([a,b],i)=>`<line pathLength="1" x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}" style="animation-delay:${i*45}ms"/>`).join('');const s=$('#splash');s.hidden=false;s.style.opacity=1;const end=()=>{s.style.opacity=0;setTimeout(()=>s.hidden=true,300);};setTimeout(end,reduced?600:1200);addEventListener('keydown',end,{once:true});addEventListener('pointerdown',end,{once:true});}
+function egg(){const l=$('#egglayer');l.hidden=false;l.onclick=()=>l.hidden=true;addEventListener('keydown',()=>l.hidden=true,{once:true});}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-go],[data-insp],[data-close],[data-tab],[data-ask],[data-step],[data-mode],.node,#pallist li');if(!t)return;
+ if(t.dataset.go){location.hash=t.dataset.go;}else if(t.dataset.insp){location.hash='mapa';setTimeout(()=>inspect(t.dataset.insp),0);}else if(t.dataset.close){$('#'+t.dataset.close).hidden=true;if(t.dataset.close==='inspector'){selected=null;if(location.hash==='#mapa')route();}updateCtx();}
+ else if(t.dataset.tab)inspect(selected,t.dataset.tab);else if(t.dataset.ask)ask(t.dataset.ask);else if(t.dataset.step){sessionStorage.step=t.dataset.step;route();}
+ else if(t.classList.contains('node'))inspect(t.dataset.id);else if(t.dataset.i)runCmd(pres[+t.dataset.i]);});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openPal();}
+ if(!$('#pal').hidden){if(e.key==='Escape')$('#pal').hidden=true;if(e.key==='ArrowDown'){pi=Math.min(pi+1,pres.length-1);drawPal();}if(e.key==='ArrowUp'){pi=Math.max(pi-1,0);drawPal();}if(e.key==='Enter')runCmd(pres[pi]);}
+ if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('node'))inspect(e.target.dataset.id);});
+$('#palq').oninput=filt;$('#kbtn').onclick=openPal;$('#pal').onclick=e=>{if(e.target.id==='pal')$('#pal').hidden=true;};
+$('#theme').value=document.documentElement.dataset.pref;$('#theme').onchange=e=>setTheme(e.target.value);
+$('#tessbtn').onclick=()=>toggleTess();$('#logo').onclick=()=>location.hash='about';$('#egg').onclick=egg;
+$('#compose').onsubmit=e=>{e.preventDefault();const q=$('#q').value.trim();if(q){ask(q);$('#q').value='';}};
+const rail=$('#rail');if(localStorage.railPinned==='1'){rail.classList.add('expanded');$('#pin').setAttribute('aria-pressed','true');$("#pin").innerHTML="⇤ <span>Desafixar menu</span>";}
+$('#pin').onclick=()=>{const v=localStorage.railPinned!=="1";rail.classList.toggle('expanded',v);localStorage.railPinned=v?'1':'0';$('#pin').setAttribute('aria-pressed',String(v));$("#pin").innerHTML=v?"⇤ <span>Desafixar menu</span>":"⇥ <span>Fixar menu</span>";};
+rail.onmouseenter=()=>{if(localStorage.railPinned!=='1')rail.classList.add('expanded');};rail.onmouseleave=()=>{if(localStorage.railPinned!=='1')rail.classList.remove('expanded');};
+if(!tessAvailable){$('#tessbtn img').style.filter='grayscale(1)';$('#tessavail').textContent='Assistência de IA não configurada.';}
+addEventListener('hashchange',route);
+document.addEventListener('click',e=>{if(e.target.id==='copyenv'){const txt='Tesseract 2.1.0-rc.1 (ff4ef5d) · Windows x64 · Node <runtime>';navigator.clipboard?.writeText(txt).catch(()=>{});$('#copied').textContent='Copiado (sem segredos, tokens ou IDs de tenant).';}if(e.target.id==='showsplash')splash(true);if(e.target.id==='egg2')egg();});
+route();splash();
+</script>
+</body>
+</html>

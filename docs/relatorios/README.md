@@ -21,6 +21,7 @@ Este índice reúne o histórico versionado das missões do repositório. Os rel
 | 10 | Validação MCP ponta a ponta e auditoria funcional do Mapa de Conexões | 2026-11-15 | Integrada à `main` via PR #5 | [missao-10.md](missao-10.md) | [PR #5](https://github.com/poyato70/azure-cost-local/pull/5) |
 | 11 | GitHub Actions, CI, segurança e qualidade contínua | 2026-11-16 | Integrada à `main`; proteção ativa | [missao-11.md](missao-11.md) | [PR #6](https://github.com/poyato70/azure-cost-local/pull/6) |
 | 12 | Orquestração MCP e visualização de operações no Mapa de Conexões | 2026-11-16 | Integrada à `main`; CI Linux/Windows aprovada | [missao-12.md](missao-12.md) | [PR #8](https://github.com/poyato70/azure-cost-local/pull/8) |
+| 23 | Evolução integrada 2.2: design system único, navegação por intenção, governança de capacidades, Explorer e Alocação | 2026-12-09 | Publicada na branch `evolucao/workbench-2.2`; sem PR | [missao-23.md](missao-23.md) | — |
 
 ## Criar relatório de nova missão
 

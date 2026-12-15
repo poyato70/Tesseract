@@ -1,0 +1,9 @@
+{
+  "arguments": {
+    "budgetId": "b1"
+  },
+  "expectation": "isError=false",
+  "name": "smoke",
+  "schemaVersion": "0.1.0",
+  "tool": "finops_get_budget"
+}

@@ -17,6 +17,7 @@ export function descriptor(t: any): ToolDescriptor {
     name: t.name,
     description: String(t.description || "").slice(0, 4000),
     inputSchema: t.inputSchema || {},
+    ...(t.outputSchema && typeof t.outputSchema === "object" ? { outputSchema: t.outputSchema } : {}),
     schemaHash: createHash("sha256").update(text).digest("hex"),
     annotations: t.annotations,
     _meta: t._meta,

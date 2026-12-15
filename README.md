@@ -9,7 +9,7 @@
 ### Pré-requisitos
 
 - Windows 64 bits e PowerShell autorizado pela política local.
-- Node.js 22.21 ou superior na linha 22, ou 24.6 ou superior na linha 24, com npm 9+.
+- Node.js superior a 22.21.0 (versão mínima; recomendada: LTS vigente; testada em CI: 24), com npm 9+.
 - Git para clonar e para usar `update.ps1`.
 - Acesso ao registry npm já aprovado/configurado pela organização. Proxy e certificados devem ser provisionados pela infraestrutura; os scripts não os alteram.
 - Espaço para dependências, build e perfil local. Nenhuma permissão administrativa é requerida quando essas condições e políticas já permitem a instalação.

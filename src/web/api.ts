@@ -188,3 +188,27 @@ export function money(amount: string, currency: string) {
     return `${currency} ${amount}`;
   }
 }
+
+/** POST com CSRF que devolve um arquivo (ZIP, JSON, Markdown) e dispara o download. */
+export async function downloadRequest(path: string, body: unknown, fallbackName: string, method: "POST" | "GET" = "POST") {
+  const r = await track(
+    fetch("/api" + path, {
+      method,
+      credentials: "same-origin",
+      headers: method === "POST" ? { "Content-Type": "application/json", "X-CSRF-Token": csrf } : {},
+      body: method === "POST" ? JSON.stringify(body ?? {}) : undefined,
+    }),
+  );
+  if (!r.ok) {
+    const result = await r.json().catch(() => ({}));
+    throw new ManageRequestError(result.message || "Não foi possível gerar o arquivo.", result.code || "request_failed", r.status);
+  }
+  const name = /filename="([^"]+)"/.exec(r.headers.get("Content-Disposition") || "")?.[1] || fallbackName;
+  const url = URL.createObjectURL(await r.blob());
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return name;
+}

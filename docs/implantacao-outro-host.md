@@ -7,7 +7,7 @@ Revisado em 24/11/2026 contra o código da missão 22 (scripts da raiz, `package
 | Item | Obrigatório | Observação |
 |---|---|---|
 | Windows 64 bits, PowerShell 5.1+ (`powershell.exe`) | Sim | O cofre de segredos usa DPAPI via PowerShell do Windows. Linux/macOS não salvam segredos. |
-| Node.js 22.21+ (linha 22) ou 24.6+ (linha 24), npm 9+ | Sim | Faixa declarada em `package.json` → `engines`. |
+| Node.js superior a 22.21.0 (comparação semântica), npm 9+ | Sim | Faixa declarada em `package.json` → `engines`. |
 | Git e GitHub CLI (`gh`) | Sim para clonar o repositório privado | `gh auth login` com acesso a `poyato70/Tesseract`. |
 | Acesso ao registry npm (direto ou espelho corporativo) | Sim | `npm ci` na instalação; `npx` baixa `@azure/mcp@3.0.0`, `@microsoft/fabric-mcp@1.7.0` e `kubernetes-mcp-server@0.1.3` no primeiro teste desses conectores. |
 | uv (`uvx` no PATH) | Só para AWS Billing / AWS Pricing | `winget install --id astral-sh.uv -e`. Baixa os pacotes do PyPI (ou do índice em `UV_INDEX_URL`). |
@@ -64,7 +64,7 @@ npm.cmd --version
 Get-Command node.exe,npm.cmd,npx.cmd | Select-Object Name,Source
 ```
 
-`24.22.3` foi a versão mais recente da linha 24 marcada LTS no `index.json` do mirror nesta consulta; confirme a versão aprovada antes de instalar. O mínimo aceito pelo Tesseract é 24.6.0 na linha 24. Node 26 não é substituto compatível só por ter número maior.
+`24.22.3` foi a versão mais recente da linha 24 marcada LTS no `index.json` do mirror nesta consulta; confirme a versão aprovada antes de instalar. O mínimo aceito pelo Tesseract é qualquer versão superior a 22.21.0. Versões ímpares ou acima da testada em CI (24) passam no preflight, mas não foram validadas funcionalmente; prefira a LTS aprovada.
 
 Reabra o terminal/VS Code depois da instalação. Não é preciso modificar o PATH se `node.exe`, `npm.cmd` e `npx.cmd` já apontam para a instalação correta. Para uma distribuição ZIP corporativa já instalada e validada em pasta isolada, pode-se priorizar **somente a sessão atual**:
 

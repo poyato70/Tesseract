@@ -8,7 +8,11 @@ import "./styles-neumorphic.css";
 import "../../app/theme.css";
 import "./styles-rebuild.css";
 import "./styles-v2.css";
-import "./styles-palette-indigo.css";
+import "./design/tokens.css";
+import "./design/components.css";
+import "./design/visual-first.css";
+import "./design/theme-obsidian.css";
+import "./design/shell-workbench.css";
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     {window.location.pathname === "/auth/complete" ? (

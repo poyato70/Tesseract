@@ -1,4 +1,5 @@
 import { validArmScope } from "./arm-policy.js";
+import { APP_VERSION } from "../../shared/version.js";
 import { advisorTypeTexts, recommendationTypeIds, toolPayloads, type AdvisorTypeText } from "../../shared/advisor-i18n.js";
 import { readCatalog } from "./catalog.js";
 import { sanitizeEvidence } from "../multicloud/sanitize.js";
@@ -318,6 +319,16 @@ export class McpRegistry {
       }
     this.states.delete(id);
   }
+  /** Encerra só as conexões da sessão que dependem de outra identidade. */
+  async retainIdentity(sessionId: string, accessId: string | undefined) {
+    for (const live of [...this.live.values()])
+      if (
+        live.sessionId === sessionId &&
+        !independentMcp(live.profile) &&
+        live.profile.accessId !== accessId
+      )
+        await this.disconnect(live.profile.id);
+  }
   async closeSession(sessionId: string) {
     for (const live of [...this.live.values()])
       if (live.sessionId === sessionId) await this.disconnect(live.profile.id);
@@ -373,7 +384,7 @@ export class McpRegistry {
       ctx.signal.removeEventListener("abort", abortParent);
     };
     if (ctx.signal.aborted) controller.abort();
-    const client = new Client({ name: "azure-cost-local", version: "0.5.1" });
+    const client = new Client({ name: "tesseract", version: APP_VERSION });
     let transport;
     try {
       if (p.transport === "http") {
@@ -422,7 +433,6 @@ export class McpRegistry {
                 headers,
                 signal: AbortSignal.any([
                   controller.signal,
-                  ctx.signal,
                   options?.signal || new AbortController().signal,
                 ]),
               },
@@ -562,6 +572,10 @@ export class McpRegistry {
         },
         { once: true },
       );
+      // A conexão viva não herda o ciclo de vida do request nem da sessão que a
+      // criou: só termina por mudança de configuração, desconexão explícita,
+      // troca de identidade da sessão ou logout.
+      ctx.signal.removeEventListener("abort", abortParent);
       this.live.set(key, live);
       client.onclose = () => controller.abort();
       ctx.diagnose?.({

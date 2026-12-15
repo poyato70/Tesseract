@@ -1,0 +1,16 @@
+// Navegação por intenção (cinco áreas). Rotas canônicas; antigas continuam como alias.
+digraph navegacao {
+  graph [rankdir=LR, fontname="Inter", fontsize=11, bgcolor="#ececec", pad=0.3, label="Navegação por intenção (v2)", labelloc=t];
+  node  [shape=box, style="rounded,filled", fillcolor="#efefef", color="#4a5161", fontname="Inter", fontsize=10];
+  edge  [color="#4a5161", arrowsize=0.6];
+  root [label="Tesseract", shape=ellipse, fillcolor="#dfe6f7", color="#1d4ed8"];
+  ws [label="Workspace", fillcolor="#dfe6f7"]; en [label="Engenharia", fillcolor="#dfe6f7"]; iv [label="Investigação", fillcolor="#dfe6f7"]; co [label="Conhecimento", fillcolor="#dfe6f7"]; cf [label="Configurações", fillcolor="#dfe6f7"];
+  root -> {ws en iv co cf};
+  ws -> {ws1 [label="Visão geral /\nPróximas ações"] ws2 [label="Catálogo de capacidades"]};
+  en -> {en1 [label="Integrações\n(visão, testar, config., atividade)"] en2 [label="Catálogo de conectores"] en3 [label="Homologação"] en4 [label="Laboratório de APIs"] en5 [label="Agentes / avaliação"]};
+  iv -> {iv1 [label="FinOps Explorer"] iv2 [label="Alocação de custos"] iv3 [label="Custos, previsão, orçamentos,\ncompromissos, multicloud,\nlicenças, FinOps Hub"] iv4 [label="Investigações"]};
+  co -> {co1 [label="Artefatos e skills"] co2 [label="Assistente (opcional)"] co3 [label="Guia"]};
+  cf -> {cf1 [label="Credenciais"] cf2 [label="Diagnóstico"] cf3 [label="Assistência de IA"] cf4 [label="Design system"]};
+  cmdk [label="Ctrl+K\n(navega e abre formulários;\nnunca executa tool)", shape=note, fillcolor="#f8e5d6"];
+  cmdk -> root [style=dashed];
+}

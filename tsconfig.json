@@ -35,6 +35,8 @@
   "include": [
     "src",
     "tests",
+    "capabilities",
+    "scripts/*.ts",
     "*.ts",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",

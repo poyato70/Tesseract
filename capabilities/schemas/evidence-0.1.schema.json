@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:tesseract:evidence:0.1",
+  "title": "Evidência sanitizada v0.1",
+  "description": "Registro imutável de um teste. Nunca contém resposta bruta, header, token, caminho privado ou valor financeiro real.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "id", "sourceName", "contractDigest", "environment", "origin", "result", "observedAt"],
+  "properties": {
+    "schemaVersion": { "const": "0.1.0" },
+    "id": { "type": "string", "pattern": "^ev-[a-z0-9-]{4,64}$" },
+    "sourceName": { "type": "string", "maxLength": 128 },
+    "contractDigest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "environment": { "enum": ["synthetic", "engineering", "real-authorized"] },
+    "origin": { "enum": ["fixture", "live"] },
+    "result": { "enum": ["pass", "fail", "error"] },
+    "observedAt": { "type": "string", "format": "date-time" },
+    "expiresAt": { "type": "string", "format": "date-time" },
+    "durationMs": { "type": "integer", "minimum": 0 },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "argumentKeys": { "type": "array", "maxItems": 50, "items": { "type": "string", "maxLength": 64 } },
+        "resultShape": { "type": "string", "maxLength": 200 },
+        "recordCount": { "type": "integer", "minimum": 0 },
+        "errorCategory": { "type": "string", "maxLength": 64 },
+        "note": { "type": "string", "maxLength": 500 }
+      }
+    }
+  }
+}

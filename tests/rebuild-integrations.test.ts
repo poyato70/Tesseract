@@ -32,12 +32,14 @@ describe("rotas do rebuild", () => {
     expect(parsePath("/new_features_ux")).toEqual({ page: "new_features_ux" });
   });
   it("formata e reconhece as rotas novas", () => {
-    expect(formatPath({ page: "integration", connectionId: id, tab: "visao" })).toBe(`/integracoes/${id}`);
-    expect(formatPath({ page: "integration", connectionId: id, tab: "testar" })).toBe(`/integracoes/${id}/testar`);
+    // Evolução 2.2: canônico sob /engenharia; o endereço antigo continua como alias.
+    expect(formatPath({ page: "integration", connectionId: id, tab: "visao" })).toBe(`/engenharia/integracoes/${id}`);
+    expect(formatPath({ page: "integration", connectionId: id, tab: "testar" })).toBe(`/engenharia/integracoes/${id}/testar`);
+    expect(parsePath(`/integracoes/${id}/testar`)).toEqual({ page: "integration", connectionId: id, tab: "testar" });
     expect(parsePath(`/integracoes/${id}/configuracao`)).toMatchObject({ tab: "configuracao" });
     expect(parsePath("/integracoes/catalogo")).toEqual({ page: "catalog" });
     expect(parsePath("/finops/custos/")).toEqual({ page: "costs" });
-    expect(parsePath("/qualquer")).toEqual({ page: "home" });
+    expect(parsePath("/qualquer")).toEqual({ page: "start" });
   });
   it("traduz ids antigos emitidos pelas páginas reaproveitadas", () => {
     expect(normalizePage("mcps")).toBe("integrations");

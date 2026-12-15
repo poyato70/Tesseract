@@ -1,0 +1,9 @@
+{
+  "arguments": {
+    "period": "2026-11"
+  },
+  "expectation": "isError=false",
+  "name": "smoke",
+  "schemaVersion": "0.1.0",
+  "tool": "finops_list_costs"
+}

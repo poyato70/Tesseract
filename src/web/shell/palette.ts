@@ -1,31 +1,33 @@
 /**
- * Paleta de cores em comparação (missão 22, iteração 6).
- * "indigo" (padrão) é o 60/30/10 Índigo Noturno · Pêssego Claro · Ciano Elétrico,
- * gerado em styles-palette-indigo.css e ativo por html[data-palette="indigo"];
- * "grafite" é o tema anterior, mantido como alternativa.
+ * Migração da preferência de paleta (ADR-004). A identidade visual é única desde a
+ * evolução 2.2: o seletor Grafite/Índigo foi removido. Esta função apaga a escolha
+ * salva e o atributo do documento, uma vez, sem afetar outras preferências.
  */
-export type Palette = "grafite" | "indigo";
-const KEY = "tesseract-palette";
+export const LEGACY_PALETTE_KEY = "tesseract-palette";
 
-export function readPalette(): Palette {
+export function migrateLegacyPalette(doc: Document | undefined = globalThis.document, store: Storage | undefined = safeStorage()) {
+  let removed = false;
   try {
-    // Índigo é o padrão desde a iteração 7; Grafite fica disponível como alternativa.
-    return globalThis.localStorage?.getItem(KEY) === "grafite" ? "grafite" : "indigo";
+    if (store?.getItem(LEGACY_PALETTE_KEY) !== null && store?.getItem(LEGACY_PALETTE_KEY) !== undefined) {
+      store.removeItem(LEGACY_PALETTE_KEY);
+      removed = true;
+    }
   } catch {
-    return "indigo";
+    /* armazenamento indisponível: nada a migrar */
+  }
+  if (doc?.documentElement?.dataset?.palette) {
+    delete doc.documentElement.dataset.palette;
+    removed = true;
+  }
+  return removed;
+}
+
+function safeStorage(): Storage | undefined {
+  try {
+    return globalThis.localStorage;
+  } catch {
+    return undefined;
   }
 }
 
-export function applyPalette(p: Palette): void {
-  if (typeof document === "undefined") return;
-  if (p === "indigo") document.documentElement.dataset.palette = "indigo";
-  else delete document.documentElement.dataset.palette;
-  try {
-    globalThis.localStorage?.setItem(KEY, p);
-  } catch {
-    /* armazenamento indisponível: vale só para esta aba */
-  }
-}
-
-// aplica antes do primeiro render para não piscar o tema errado
-if (typeof document !== "undefined") applyPalette(readPalette());
+if (typeof document !== "undefined") migrateLegacyPalette();

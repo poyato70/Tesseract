@@ -18,9 +18,11 @@ import { HttpAgentClient } from "../agents/http-agent.js";
 import type { SecretStore } from "../storage/secret-store.js";
 import { AppError } from "../errors.js";
 import { copilotSeats, githubApiBase } from "../finops/copilot-seats.js";
+import type { GovernanceService } from "../governance/service.js";
 export function registerConnectionRoutes(
   app: FastifyInstance,
   d: {
+    governance?: GovernanceService;
     accesses: AccessService;
     identity: IdentityProvider;
     mcps: McpRegistry;
@@ -188,10 +190,24 @@ export function registerConnectionRoutes(
       d.setCookie(reply, result.id);
       return { url: result.url };
     }
-    s.controller.abort();
-    s.controller = new AbortController();
-    s.userId = "";
-    await d.identity.connectApplication(s.id, accessId);
+    const current = await d.accesses.get(accessId);
+    const alreadyActive =
+      !!s.userId &&
+      s.principalKind === "application" &&
+      s.accessId === accessId &&
+      s.accessVersion === current.configurationVersion &&
+      !s.controller.signal.aborted;
+    // Reconectar a mesma identidade é idempotente: não derruba as conexões MCP
+    // que já a utilizam. Só uma troca de identidade encerra as dependentes.
+    if (!alreadyActive) {
+      s.controller.abort();
+      s.controller = new AbortController();
+      s.userId = "";
+      await d.identity.connectApplication(s.id, accessId);
+      await d.mcps.retainIdentity?.(s.id, accessId);
+    } else {
+      await d.identity.applications.token(accessId, "https://management.azure.com");
+    }
     const access = await d.accesses.get(accessId),
       info = await d.identity.applications.details(
         accessId,
@@ -277,10 +293,23 @@ export function registerConnectionRoutes(
     await d.mcps.remove(getId(r));
     return { ok: true };
   });
+  // Registro de descoberta para Homologação: somente metadados; nada é executado.
+  const listAndRecord = async (r: any) => {
+    const tools = await d.mcps.tools((d.mcpContext || d.context)(r), getId(r));
+    if (d.governance && Array.isArray(tools)) {
+      try {
+        const p: any = await d.mcps.get(getId(r));
+        d.governance.recordDiscovery({ connectionId: p.id, connectionName: p.name, preset: p.preset, transport: p.transport, tools });
+      } catch {
+        /* falha ao registrar não impede a listagem */
+      }
+    }
+    return tools;
+  };
   for (const op of ["test", "connect"])
     app.post("/api/mcp-connections/:id/" + op, async (r) => ({
       connected: true,
-      tools: await d.mcps.tools((d.mcpContext || d.context)(r), getId(r)),
+      tools: await listAndRecord(r),
       message:
         "Servidor respondeu ao protocolo MCP e listou tools. Essa etapa não comprova acesso aos dados do provedor. Salve as tools permitidas, preencha os parâmetros de uma tool e execute para testar essa operação.",
     }));
@@ -308,9 +337,7 @@ export function registerConnectionRoutes(
     await d.mcps.disconnect(getId(r));
     return { ok: true };
   });
-  app.get("/api/mcp-connections/:id/tools", async (r) =>
-    d.mcps.tools((d.mcpContext || d.context)(r), getId(r)),
-  );
+  app.get("/api/mcp-connections/:id/tools", async (r) => listAndRecord(r));
   app.post("/api/mcp-connections/:id/catalog", async (r) =>
     d.mcps.catalog((d.mcpContext || d.context)(r), getId(r)),
   );

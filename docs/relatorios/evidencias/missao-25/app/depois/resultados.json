@@ -1,0 +1,87 @@
+[
+  {
+    "n": "light: Automático segue o SO",
+    "ok": true,
+    "d": ""
+  },
+  {
+    "n": "light: breadcrumb começa em Home",
+    "ok": true,
+    "d": ""
+  },
+  {
+    "n": "light: About mostra Node efetivo",
+    "ok": true,
+    "d": "v24.20.0"
+  },
+  {
+    "n": "light: About sem violações axe sérias",
+    "ok": true,
+    "d": ""
+  },
+  {
+    "n": "light: easter egg pelo About",
+    "ok": true,
+    "d": ""
+  },
+  {
+    "n": "light: easter egg no rodapé",
+    "ok": true,
+    "d": ""
+  },
+  {
+    "n": "dark: Automático segue o SO",
+    "ok": true,
+    "d": ""
+  },
+  {
+    "n": "dark: breadcrumb começa em Home",
+    "ok": true,
+    "d": ""
+  },
+  {
+    "n": "dark: About mostra Node efetivo",
+    "ok": true,
+    "d": "v24.20.0"
+  },
+  {
+    "n": "dark: About sem violações axe sérias",
+    "ok": true,
+    "d": ""
+  },
+  {
+    "n": "dark: easter egg pelo About",
+    "ok": true,
+    "d": ""
+  },
+  {
+    "n": "dark: easter egg no rodapé",
+    "ok": true,
+    "d": ""
+  },
+  {
+    "n": "Escolha Noturno persiste após recarregar",
+    "ok": true,
+    "d": ""
+  },
+  {
+    "n": "Splash aparece (no-preference)",
+    "ok": true,
+    "d": ""
+  },
+  {
+    "n": "Splash some sozinha (no-preference)",
+    "ok": true,
+    "d": ""
+  },
+  {
+    "n": "Splash aparece (reduce)",
+    "ok": true,
+    "d": ""
+  },
+  {
+    "n": "Splash some sozinha (reduce)",
+    "ok": true,
+    "d": ""
+  }
+]

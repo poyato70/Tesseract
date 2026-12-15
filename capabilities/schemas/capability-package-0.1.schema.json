@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:tesseract:capability-package:0.1",
+  "title": "Pacote de capacidade FinOps — manifesto v0.1 (provisório)",
+  "description": "Manifesto declarativo de um candidato a capacidade. Não concede acesso, não ativa produção e não contém segredos. Digest = SHA-256 da serialização canônica (ADR-002).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "integrationId", "title", "lifecycle", "source", "transport", "exposurePolicy", "operationMode", "tools", "provenance", "decision"],
+  "properties": {
+    "schemaVersion": { "const": "0.1.0" },
+    "integrationId": { "$ref": "#/$defs/namespacedId" },
+    "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "description": { "type": "string", "maxLength": 2000 },
+    "lifecycle": {
+      "description": "Estado local. Estados corporativos (aprovado, publicado, ativo) não existem neste formato: dependem de evidência externa.",
+      "enum": ["candidate", "rejected", "revoked-locally"]
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "serverName"],
+      "properties": {
+        "kind": { "enum": ["mcp", "api"] },
+        "serverName": { "type": "string", "maxLength": 200 },
+        "serverVersion": { "type": "string", "maxLength": 80 },
+        "preset": { "type": "string", "maxLength": 80 }
+      }
+    },
+    "transport": { "enum": ["stdio", "streamable-http", "sse", "https-api"] },
+    "endpointRef": { "$ref": "#/$defs/reference", "description": "Nome lógico do endpoint. Nunca a URL com credenciais." },
+    "credentialRef": { "$ref": "#/$defs/reference", "description": "Nome lógico da identidade. Nunca o segredo." },
+    "exposurePolicy": { "const": "explicit-allowlist" },
+    "operationMode": { "enum": ["read-only"], "description": "Escrita está fora do MVP." },
+    "scopes": {
+      "type": "array",
+      "maxItems": 50,
+      "items": { "type": "string", "maxLength": 200 }
+    },
+    "tools": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 200,
+      "items": { "$ref": "#/$defs/tool" }
+    },
+    "limitations": { "type": "array", "maxItems": 50, "items": { "type": "string", "maxLength": 500 } },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["generator", "generatedAt"],
+      "properties": {
+        "generator": { "type": "string", "maxLength": 80 },
+        "generatorVersion": { "type": "string", "maxLength": 40 },
+        "generatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "scope"],
+      "properties": {
+        "kind": { "enum": ["proposed", "accepted-locally", "rejected-locally"] },
+        "scope": { "const": "local", "description": "Decisão local de engenharia; não é aprovação corporativa." },
+        "by": { "type": "string", "maxLength": 120 },
+        "at": { "type": "string", "format": "date-time" },
+        "rationale": { "type": "string", "maxLength": 2000 }
+      }
+    }
+  },
+  "$defs": {
+    "namespacedId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*(\\.[a-z0-9][a-z0-9-]*)+$",
+      "maxLength": 120
+    },
+    "exposedName": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{2,63}$"
+    },
+    "reference": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+    },
+    "relativePath": {
+      "type": "string",
+      "pattern": "^(?![/\\\\])(?!.*(^|[/\\\\])\\.\\.([/\\\\]|$))(?![A-Za-z]:)[A-Za-z0-9._/-]{1,200}\\.json$"
+    },
+    "sha256": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sourceName", "exposedName", "contractRef", "contractDigest", "policyRef", "operation"],
+      "properties": {
+        "sourceName": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "exposedName": { "$ref": "#/$defs/exposedName" },
+        "purpose": { "type": "string", "maxLength": 500 },
+        "useCases": { "type": "array", "maxItems": 20, "items": { "type": "string", "maxLength": 200 } },
+        "operation": { "enum": ["read", "write", "unknown"] },
+        "contractRef": { "$ref": "#/$defs/relativePath" },
+        "contractDigest": { "$ref": "#/$defs/sha256" },
+        "policyRef": { "$ref": "#/$defs/relativePath" },
+        "testRefs": { "type": "array", "maxItems": 20, "items": { "$ref": "#/$defs/relativePath" } },
+        "evidenceRefs": { "type": "array", "maxItems": 50, "items": { "$ref": "#/$defs/relativePath" } }
+      }
+    }
+  }
+}

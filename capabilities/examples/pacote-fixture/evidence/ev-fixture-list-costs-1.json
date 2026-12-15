@@ -1,0 +1,18 @@
+{
+  "contractDigest": "sha256:0cd799bcbf2fb7907eb2c5e828d067332c0470005dd023ed631089339fd2dae3",
+  "durationMs": 12,
+  "environment": "synthetic",
+  "id": "ev-fixture-list-costs-1",
+  "observedAt": "2026-12-08T10:00:00.000Z",
+  "origin": "fixture",
+  "result": "pass",
+  "schemaVersion": "0.1.0",
+  "sourceName": "fixture_list_costs",
+  "summary": {
+    "argumentKeys": [
+      "period"
+    ],
+    "recordCount": 1,
+    "resultShape": "object"
+  }
+}
